@@ -40,13 +40,13 @@ abstract final class CapasAvatar {
 
   /// Todas las capas que debe traer la carpeta de un personaje.
   static List<String> get todas => [
-        sombra,
-        cuerpo,
-        mejillas,
-        ...CapaOjos.values.map((o) => o.archivo),
-        ...CapaBoca.values.map((b) => b.archivo),
-        extraPensando,
-      ];
+    sombra,
+    cuerpo,
+    mejillas,
+    ...CapaOjos.values.map((o) => o.archivo),
+    ...CapaBoca.values.map((b) => b.archivo),
+    extraPensando,
+  ];
 
   /// Umbrales de apertura de la boca según el nivel de voz (0..1).
   static const umbralPequena = 0.08;

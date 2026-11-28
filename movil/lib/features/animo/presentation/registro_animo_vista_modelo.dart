@@ -8,7 +8,7 @@ import '../domain/registro_animo.dart';
 /// Estado de la pantalla de registro rápido de ánimo (RF-08).
 class RegistroAnimoVistaModelo extends ChangeNotifier {
   RegistroAnimoVistaModelo(this._repo, {DateTime Function()? reloj})
-      : _reloj = reloj ?? DateTime.now;
+    : _reloj = reloj ?? DateTime.now;
 
   final RegistroAnimoRepositorio _repo;
   final DateTime Function() _reloj;
@@ -38,7 +38,9 @@ class RegistroAnimoVistaModelo extends ChangeNotifier {
     final hoy = fechaLocal(_reloj());
     try {
       await _repo.sincronizarPendientes();
-    } catch (_) {/* se reintenta al guardar */}
+    } catch (_) {
+      /* se reintenta al guardar */
+    }
     try {
       final r = await Future.wait([
         _repo.emociones(),
@@ -55,7 +57,8 @@ class RegistroAnimoVistaModelo extends ChangeNotifier {
         emocionesElegidas = {...existente.emociones};
         factoresElegidos = {...existente.factores};
         nota = existente.nota ?? '';
-        panelAbierto = emocionesElegidas.isNotEmpty ||
+        panelAbierto =
+            emocionesElegidas.isNotEmpty ||
             factoresElegidos.isNotEmpty ||
             nota.isNotEmpty;
       }
@@ -138,11 +141,11 @@ class RegistroAnimoVistaModelo extends ChangeNotifier {
   void limpiarAviso() => aviso = null;
 
   static String _mensajeError(String codigo) => switch (codigo) {
-        'nota_muy_larga' => 'La nota puede tener máximo $maxNota caracteres.',
-        'sesion_requerida' => 'Tu sesión terminó. Vuelve a iniciar sesión.',
-        'fecha_futura' => 'Revisa la fecha y hora de tu celular.',
-        _ => 'No pudimos guardar tu registro. Intenta de nuevo.',
-      };
+    'nota_muy_larga' => 'La nota puede tener máximo $maxNota caracteres.',
+    'sesion_requerida' => 'Tu sesión terminó. Vuelve a iniciar sesión.',
+    'fecha_futura' => 'Revisa la fecha y hora de tu celular.',
+    _ => 'No pudimos guardar tu registro. Intenta de nuevo.',
+  };
 
   void _avisar() {
     if (!_destruido) notifyListeners();

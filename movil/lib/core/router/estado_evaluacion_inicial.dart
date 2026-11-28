@@ -31,7 +31,10 @@ class EstadoEvaluacionInicial extends ChangeNotifier {
     required this._yaTieneEvaluacion,
     Stream<Object?>? cambiosDeSesion,
   }) {
-    _suscripcion = cambiosDeSesion?.listen((_) => revisar(), onError: (Object _) {});
+    _suscripcion = cambiosDeSesion?.listen(
+      (_) => revisar(),
+      onError: (Object _) {},
+    );
     revisar();
   }
 
@@ -91,7 +94,8 @@ class EstadoEvaluacionInicial extends ChangeNotifier {
 
   /// No aceptó conversar (eligió formulario o canceló).
   void omitirPorAhora() {
-    if (_situacion != SituacionEvaluacion.completa) _cambiar(SituacionEvaluacion.omitida);
+    if (_situacion != SituacionEvaluacion.completa)
+      _cambiar(SituacionEvaluacion.omitida);
   }
 
   void _cambiar(SituacionEvaluacion s) {

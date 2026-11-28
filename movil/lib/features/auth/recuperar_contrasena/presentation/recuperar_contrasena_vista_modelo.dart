@@ -29,7 +29,9 @@ class RecuperarContrasenaVistaModelo
     final enviadoAntes = state.enviado;
     state = RecuperarContrasenaEstado(cargando: true, enviado: enviadoAntes);
     try {
-      await ref.read(recuperarContrasenaRepositorioProvider).solicitarEnlace(correo);
+      await ref
+          .read(recuperarContrasenaRepositorioProvider)
+          .solicitarEnlace(correo);
       if (!ref.mounted) return;
       state = const RecuperarContrasenaEstado(enviado: true);
     } on RecuperacionExcepcion catch (e) {
@@ -39,7 +41,8 @@ class RecuperarContrasenaVistaModelo
   }
 }
 
-final recuperarContrasenaVistaModeloProvider = NotifierProvider.autoDispose<
-    RecuperarContrasenaVistaModelo, RecuperarContrasenaEstado>(
-  RecuperarContrasenaVistaModelo.new,
-);
+final recuperarContrasenaVistaModeloProvider =
+    NotifierProvider.autoDispose<
+      RecuperarContrasenaVistaModelo,
+      RecuperarContrasenaEstado
+    >(RecuperarContrasenaVistaModelo.new);

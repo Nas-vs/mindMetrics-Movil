@@ -122,7 +122,8 @@ class JuegosRepositorio {
     return juegos;
   }
 
-  /// CA-8: Guarda la sesión de juego en Supabase (o de forma segura si la tabla aún no existe).
+  /// CA-8: Guarda la sesión de juego en `sesiones_juegos`
+  /// (migración 20261128100000_rf15_rf19_juegos).
   Future<void> registrarSesionJuego(SesionJuego sesion) async {
     final cliente = _cliente;
     final usuario = cliente?.auth.currentUser;
@@ -136,10 +137,13 @@ class JuegosRepositorio {
         'animo_final': sesion.animoFinal,
         'duracion_segundos': sesion.duracionSegundos,
         'completado': sesion.completado,
-        'creado_en': sesion.fecha.toIso8601String(),
+        'detalle': sesion.detalle,
+        'creado_en': sesion.fecha.toUtc().toIso8601String(),
       });
-    } catch (_) {
-      // Silencioso mientras Julián Gómez crea la tabla en el backend
+    } catch (e) {
+      // Sin conexión o rechazo del servidor: la partida no se guarda, pero
+      // no se interrumpe al usuario al cerrar el juego.
+      debugPrint('No se pudo guardar la sesión de juego: $e');
     }
   }
 }

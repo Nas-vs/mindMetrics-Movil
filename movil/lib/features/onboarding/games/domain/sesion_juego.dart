@@ -8,6 +8,7 @@ class SesionJuego {
     required this.duracionSegundos,
     required this.completado,
     required this.fecha,
+    this.detalle = const {},
   });
 
   final String id;
@@ -17,6 +18,10 @@ class SesionJuego {
   final int duracionSegundos;
   final bool completado;
   final DateTime fecha;
+
+  /// Métricas propias del juego (RF-17, RF-18, RF-19). Las valida el back
+  /// con `juegos_detalle_valido`.
+  final Map<String, Object> detalle;
 
   /// Retorna si el ánimo mejoró tras la sesión (CA-7).
   bool get mejoroAnimo {

@@ -81,7 +81,7 @@ enum _Estado { inicio, respuesta, confirmacion, crisis, fin, formulario }
 /// Es lógica pura (sin voz ni red): la usa `ConversacionControlador`.
 class SesionDialogo {
   SesionDialogo(this.guion, {this.mascota = 'Nimbus', this.apodo})
-      : _total = guion.preguntasConRespuesta.length;
+    : _total = guion.preguntasConRespuesta.length;
 
   final Guion guion;
   final String mascota;
@@ -105,7 +105,9 @@ class SesionDialogo {
   /// `true` si se puede llamar a [responder] (hay pregunta, confirmación o
   /// crisis abierta).
   bool get esperaRespuesta =>
-      _estado == _Estado.respuesta || _estado == _Estado.confirmacion || _estado == _Estado.crisis;
+      _estado == _Estado.respuesta ||
+      _estado == _Estado.confirmacion ||
+      _estado == _Estado.crisis;
 
   PreguntaGuion get _actual => guion.preguntas[_i];
   double get _progreso => _respuestas.length / _total;
@@ -116,7 +118,13 @@ class SesionDialogo {
     final b = guion.bienvenida;
     final t = _preguntar(b.texto);
     return _personalizado(
-      Turno(tipo: t.tipo, texto: t.texto, emocion: b.emocion, campo: t.campo, progreso: t.progreso),
+      Turno(
+        tipo: t.tipo,
+        texto: t.texto,
+        emocion: b.emocion,
+        campo: t.campo,
+        progreso: t.progreso,
+      ),
     );
   }
 
@@ -141,7 +149,9 @@ class SesionDialogo {
   }
 
   Turno _responder(String texto) {
-    if (_estado == _Estado.fin || _estado == _Estado.formulario || _estado == _Estado.inicio) {
+    if (_estado == _Estado.fin ||
+        _estado == _Estado.formulario ||
+        _estado == _Estado.inicio) {
       throw StateError('La sesión no está esperando respuesta ($_estado).');
     }
     final t = normalizar(texto);
@@ -157,7 +167,9 @@ class SesionDialogo {
         _estado = _Estado.respuesta;
         return Turno(
           tipo: TipoTurno.pregunta,
-          texto: guion.mensaje('continuar_tras_crisis', {'pregunta': _actual.texto}),
+          texto: guion.mensaje('continuar_tras_crisis', {
+            'pregunta': _actual.texto,
+          }),
           emocion: EmocionAvatar.empatico,
           campo: _actual.campo,
           progreso: _progreso,
@@ -186,7 +198,8 @@ class SesionDialogo {
     }
 
     final p = _actual;
-    if (_estado == _Estado.confirmacion) return _responderConfirmacion(t, texto, p);
+    if (_estado == _Estado.confirmacion)
+      return _responderConfirmacion(t, texto, p);
     return _evaluar(extraer(texto, p), p);
   }
 
@@ -196,7 +209,11 @@ class SesionDialogo {
     }
     final validas = _opcionesDe(_actual);
     if (validas.isNotEmpty && !validas.any((o) => o.valor == valor)) {
-      throw ArgumentError.value(valor, 'valor', 'no es una opción de ${_actual.campo}');
+      throw ArgumentError.value(
+        valor,
+        'valor',
+        'no es una opción de ${_actual.campo}',
+      );
     }
     return _guardarYSeguir(valor);
   }
@@ -212,14 +229,16 @@ class SesionDialogo {
   Turno _responderConfirmacion(String t, String original, PreguntaGuion p) {
     final sn = extraerSiNo(t);
     final nuevo = extraer(original, p);
-    final traeOtroValor = p.tipo != TipoPregunta.siNo && nuevo.ok && nuevo.valor != _pendiente;
+    final traeOtroValor =
+        p.tipo != TipoPregunta.siNo && nuevo.ok && nuevo.valor != _pendiente;
 
     if (sn.ok && sn.valor == true && !traeOtroValor) {
       return _guardarYSeguir(_pendiente!, guion.mensaje('confirmado'));
     }
     if (sn.ok && sn.valor == false) {
       // "no, siete": trae el valor correcto → se toma sin volver a preguntar
-      if (traeOtroValor) return _guardarYSeguir(nuevo.valor!, guion.mensaje('confirmado'));
+      if (traeOtroValor)
+        return _guardarYSeguir(nuevo.valor!, guion.mensaje('confirmado'));
       _pendiente = null;
       _estado = _Estado.respuesta;
       return Turno(
@@ -236,7 +255,8 @@ class SesionDialogo {
 
   Turno _evaluar(Extraccion ex, PreguntaGuion p) {
     if (ex.ok) {
-      if (ex.confianza >= guion.umbralConfirmacion) return _guardarYSeguir(ex.valor!);
+      if (ex.confianza >= guion.umbralConfirmacion)
+        return _guardarYSeguir(ex.valor!);
       _pendiente = ex.valor;
       _estado = _Estado.confirmacion;
       return _turnoConfirmar();
@@ -254,7 +274,11 @@ class SesionDialogo {
       );
     }
     final texto = ex.motivo == MotivoExtraccion.fueraDeRango
-        ? guion.mensaje('fuera_de_rango', {'min': p.min!, 'max': p.max!, 'pregunta': p.texto})
+        ? guion.mensaje('fuera_de_rango', {
+            'min': p.min!,
+            'max': p.max!,
+            'pregunta': p.texto,
+          })
         : guion.mensaje('no_entendi', {'pregunta': p.texto});
     return Turno(
       tipo: TipoTurno.aclaracion,
@@ -306,7 +330,9 @@ class SesionDialogo {
     final p = _actual;
     return Turno(
       tipo: TipoTurno.confirmacion,
-      texto: guion.mensaje('confirmar', {'respuesta': _formatear(_pendiente!, p)}),
+      texto: guion.mensaje('confirmar', {
+        'respuesta': _formatear(_pendiente!, p),
+      }),
       emocion: p.emocion,
       campo: p.campo,
       opciones: const [OpcionTurno(true, 'Sí'), OpcionTurno(false, 'No')],
@@ -315,20 +341,26 @@ class SesionDialogo {
   }
 
   Turno _turnoCrisis() => Turno(
-        tipo: TipoTurno.crisis,
-        texto: guion.crisis.texto,
-        emocion: guion.crisis.emocion,
-        progreso: _progreso,
-      );
+    tipo: TipoTurno.crisis,
+    texto: guion.crisis.texto,
+    emocion: guion.crisis.emocion,
+    progreso: _progreso,
+  );
 
   List<OpcionTurno> _opcionesDe(PreguntaGuion p) => switch (p.tipo) {
-        TipoPregunta.opcion => [for (final o in p.opciones) OpcionTurno(o.valor, o.etiqueta)],
-        TipoPregunta.siNo => const [OpcionTurno(true, 'Sí'), OpcionTurno(false, 'No')],
-        TipoPregunta.escala => [
-            for (var n = p.min!.toInt(); n <= p.max!.toInt(); n++) OpcionTurno(n, '$n'),
-          ],
-        _ => const [],
-      };
+    TipoPregunta.opcion => [
+      for (final o in p.opciones) OpcionTurno(o.valor, o.etiqueta),
+    ],
+    TipoPregunta.siNo => const [
+      OpcionTurno(true, 'Sí'),
+      OpcionTurno(false, 'No'),
+    ],
+    TipoPregunta.escala => [
+      for (var n = p.min!.toInt(); n <= p.max!.toInt(); n++)
+        OpcionTurno(n, '$n'),
+    ],
+    _ => const [],
+  };
 
   static bool _esComando(String t, List<String> frases) {
     final n = palabras(t).length;
@@ -336,11 +368,11 @@ class SesionDialogo {
   }
 
   static String _formatear(Object valor, PreguntaGuion p) => switch (p.tipo) {
-        TipoPregunta.numero => '${_numero(valor as num)} ${p.unidad}',
-        TipoPregunta.escala => '$valor de 10',
-        TipoPregunta.siNo => valor == true ? 'que sí' : 'que no',
-        _ => '«${p.opciones.firstWhere((o) => o.valor == valor).etiqueta}»',
-      };
+    TipoPregunta.numero => '${_numero(valor as num)} ${p.unidad}',
+    TipoPregunta.escala => '$valor de 10',
+    TipoPregunta.siNo => valor == true ? 'que sí' : 'que no',
+    _ => '«${p.opciones.firstWhere((o) => o.valor == valor).etiqueta}»',
+  };
 
   static String _numero(num v) =>
       v == v.roundToDouble() ? '${v.toInt()}' : '$v'.replaceAll('.', ',');

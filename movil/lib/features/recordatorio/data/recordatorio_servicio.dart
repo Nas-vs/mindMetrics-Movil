@@ -43,7 +43,9 @@ class RecordatorioServicio {
   /// Es seguro llamarlo cuantas veces se quiera.
   Future<void> reprogramar() async {
     final prefs = await preferencias.leer();
-    await notificaciones.cancelarTodas();
+    // Solo las propias: los recordatorios de actividades (RF-12) usan el
+    // mismo sistema de notificaciones y no se deben borrar aquí.
+    await _cancelarPropias();
     if (!prefs.activo) return;
 
     final hoy = PlanificadorRecordatorio.idParaFecha(_reloj());
@@ -110,7 +112,19 @@ class RecordatorioServicio {
   Future<void> desactivar() async {
     final prefs = await preferencias.leer();
     await preferencias.guardar(prefs.copyWith(activo: false));
-    await notificaciones.cancelarTodas();
+    await _cancelarPropias();
+  }
+
+  /// Ids del recordatorio diario: AAAAMMDD de ayer a los próximos días.
+  Future<void> _cancelarPropias() async {
+    final hoy = _reloj();
+    for (var d = -1; d <= PlanificadorRecordatorio.diasProgramados + 1; d++) {
+      await notificaciones.cancelar(
+        PlanificadorRecordatorio.idParaFecha(
+          DateTime(hoy.year, hoy.month, hoy.day + d),
+        ),
+      );
+    }
   }
 
   Future<void> cambiarHora(int hora, int minuto) async {
@@ -123,9 +137,9 @@ class RecordatorioServicio {
   Future<void> cancelarTodo() => notificaciones.cancelarTodas();
 
   Future<void> probarAhora() => notificaciones.mostrarAhora(
-        titulo: MensajesRecordatorio.titulo,
-        texto: MensajesRecordatorio.paraFecha(_reloj()),
-      );
+    titulo: MensajesRecordatorio.titulo,
+    texto: MensajesRecordatorio.paraFecha(_reloj()),
+  );
 }
 
 /// main.dart lo sobrescribe con la instancia ya inicializada.

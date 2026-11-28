@@ -11,7 +11,7 @@ abstract class AlmacenClaveValor {
 
 class AlmacenSeguro implements AlmacenClaveValor {
   AlmacenSeguro([FlutterSecureStorage? almacen])
-      : _almacen = almacen ?? const FlutterSecureStorage();
+    : _almacen = almacen ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _almacen;
 
@@ -31,5 +31,6 @@ class AlmacenEnMemoria implements AlmacenClaveValor {
   Future<String?> leer(String clave) async => datos[clave];
 
   @override
-  Future<void> escribir(String clave, String valor) async => datos[clave] = valor;
+  Future<void> escribir(String clave, String valor) async =>
+      datos[clave] = valor;
 }

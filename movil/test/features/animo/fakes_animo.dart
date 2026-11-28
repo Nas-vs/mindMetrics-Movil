@@ -20,12 +20,15 @@ class RepositorioAnimoFalso implements RegistroAnimoRepositorio {
   final alertasVistas = <String>[];
 
   @override
-  Future<List<OpcionCatalogo>> emociones() async =>
-      const [OpcionCatalogo(id: 1, nombre: 'Alegría'), OpcionCatalogo(id: 2, nombre: 'Calma')];
+  Future<List<OpcionCatalogo>> emociones() async => const [
+    OpcionCatalogo(id: 1, nombre: 'Alegría'),
+    OpcionCatalogo(id: 2, nombre: 'Calma'),
+  ];
 
   @override
-  Future<List<OpcionCatalogo>> factores() async =>
-      const [OpcionCatalogo(id: 1, nombre: 'Sueño')];
+  Future<List<OpcionCatalogo>> factores() async => const [
+    OpcionCatalogo(id: 1, nombre: 'Sueño'),
+  ];
 
   @override
   Future<RegistroAnimo?> registroDe(String fecha) async =>
@@ -33,7 +36,8 @@ class RepositorioAnimoFalso implements RegistroAnimoRepositorio {
 
   @override
   Future<ResultadoGuardado> guardar(RegistroAnimo registro) async {
-    if (errorServidor != null) throw PostgrestException(message: errorServidor!);
+    if (errorServidor != null)
+      throw PostgrestException(message: errorServidor!);
     guardados.add(registro);
     return resultado;
   }

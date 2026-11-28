@@ -35,6 +35,7 @@ class ConversacionVista extends StatefulWidget {
 class _ConversacionVistaState extends State<ConversacionVista> {
   final _texto = TextEditingController();
   final _scroll = ScrollController();
+
   /// Mensajes y estado ya mostrados: si cambia cualquiera, se baja al final
   /// (p. ej. la ayuda de crisis aparece DESPUÉS del último mensaje y debe
   /// quedar a la vista).
@@ -64,8 +65,11 @@ class _ConversacionVistaState extends State<ConversacionVista> {
 
   Future<void> _irAlFinal() async {
     if (!_scroll.hasClients) return;
-    await _scroll.animateTo(_scroll.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+    await _scroll.animateTo(
+      _scroll.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+    );
     // El ListView mide sus hijos al llegar a ellos: si al bajar apareció
     // más contenido (la tarjeta de crisis es alta), el final se movió.
     if (!mounted || !_scroll.hasClients) return;
@@ -85,53 +89,115 @@ class _ConversacionVistaState extends State<ConversacionVista> {
         final delAvatar = _c.historial.where((m) => m.deAvatar);
         final ultimo = delAvatar.isEmpty ? null : delAvatar.last;
 
+        // Con el teclado abierto la mascota se encoge para que la pregunta y
+        // la caja de texto quepan siempre (antes se desbordaba: la franja
+        // amarilla y negra de "BOTTOM OVERFLOWED").
+        final teclado = MediaQuery.viewInsetsOf(context).bottom > 0;
+        final ultimaRespuesta =
+            _c.historial.isNotEmpty && !_c.historial.last.deAvatar
+            ? _c.historial.last.texto
+            : null;
+
         return Column(
           children: [
-            const SizedBox(height: 8),
-            AvatarMascota(personaje: widget.personaje, controlador: widget.avatar, tamano: 170),
-            if (ultimo != null)
-              // Subtítulo: lo que dice el avatar, para leerlo además de oírlo
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                child: Text(
-                  ultimo.texto,
-                  key: const ValueKey('subtitulo'),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            _EstadoMicrofono(estado: estado, onSeguir: _c.seguir),
             LinearProgressIndicator(value: turno?.progreso ?? 0),
             Expanded(
-              child: ListView(
+              child: SingleChildScrollView(
                 controller: _scroll,
-                padding: const EdgeInsets.all(12),
-                children: [
-                  for (final m in _c.historial) _Burbuja(mensaje: m),
-                  if (estado == EstadoConversacion.crisis) _AyudaCrisis(lineas: _c.lineasCrisis),
-                  if (estado == EstadoConversacion.error)
-                    _ErrorGuardado(error: _c.error, onReintentar: _c.reintentarGuardado),
-                  if (estado == EstadoConversacion.terminada && widget.alTerminar != null)
-                    widget.alTerminar!(context),
-                ],
-              ),
-            ),
-            if (turno != null && turno.opciones.isNotEmpty && abierta)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final o in turno.opciones)
-                      ActionChip(label: Text(o.etiqueta), onPressed: () => _c.elegir(o)),
+                    Center(
+                      child: AnimatedSize(
+                        duration: const Duration(milliseconds: 200),
+                        child: AvatarMascota(
+                          personaje: widget.personaje,
+                          controlador: widget.avatar,
+                          tamano: teclado ? 72 : 150,
+                        ),
+                      ),
+                    ),
+                    if (ultimo != null)
+                      // La pregunta en un recuadro: es lo único que se lee
+                      // (el historial tipo chat se quitó)
+                      Container(
+                        margin: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x22000000),
+                              blurRadius: 10,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          ultimo.texto,
+                          key: const ValueKey('subtitulo'),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    if (turno != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          '${(turno.progreso * 100).round()} % completado',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    if (ultimaRespuesta != null && abierta)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          'Tu respuesta: «$ultimaRespuesta»',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: _EstadoMicrofono(
+                        estado: estado,
+                        onSeguir: _c.seguir,
+                      ),
+                    ),
+                    if (turno != null && turno.opciones.isNotEmpty && abierta)
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final o in turno.opciones)
+                            ActionChip(
+                              label: Text(o.etiqueta),
+                              onPressed: () => _c.elegir(o),
+                            ),
+                        ],
+                      ),
+                    if (estado == EstadoConversacion.crisis)
+                      _AyudaCrisis(lineas: _c.lineasCrisis),
+                    if (estado == EstadoConversacion.error)
+                      _ErrorGuardado(
+                        error: _c.error,
+                        onReintentar: _c.reintentarGuardado,
+                      ),
+                    if (estado == EstadoConversacion.terminada &&
+                        widget.alTerminar != null)
+                      widget.alTerminar!(context),
                   ],
                 ),
               ),
+            ),
             SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                 child: Row(
                   children: [
                     Expanded(
@@ -141,7 +207,9 @@ class _ConversacionVistaState extends State<ConversacionVista> {
                         enabled: abierta,
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _enviar(),
-                        decoration: const InputDecoration(hintText: 'También puedes escribir…'),
+                        decoration: const InputDecoration(
+                          hintText: 'También puedes escribir…',
+                        ),
                       ),
                     ),
                     IconButton(
@@ -171,55 +239,28 @@ class _EstadoMicrofono extends StatelessWidget {
     final esquema = Theme.of(context).colorScheme;
     return switch (estado) {
       EstadoConversacion.escuchando => Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Chip(
-            key: const ValueKey('escuchando'),
-            avatar: Icon(Icons.mic, color: esquema.primary),
-            label: const Text('Te escucho…'),
-          ),
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Chip(
+          key: const ValueKey('escuchando'),
+          avatar: Icon(Icons.mic, color: esquema.primary),
+          label: const Text('Te escucho…'),
         ),
+      ),
       EstadoConversacion.pausada => Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: FilledButton.tonalIcon(
-            key: const ValueKey('seguir'),
-            onPressed: onSeguir,
-            icon: const Icon(Icons.mic),
-            label: const Text('Toca para seguir hablando'),
-          ),
+        padding: const EdgeInsets.only(bottom: 6),
+        child: FilledButton.tonalIcon(
+          key: const ValueKey('seguir'),
+          onPressed: onSeguir,
+          icon: const Icon(Icons.mic),
+          label: const Text('Toca para seguir hablando'),
         ),
+      ),
       EstadoConversacion.guardando => const Padding(
-          padding: EdgeInsets.only(bottom: 6),
-          child: Text('Guardando tus respuestas…'),
-        ),
+        padding: EdgeInsets.only(bottom: 6),
+        child: Text('Guardando tus respuestas…'),
+      ),
       _ => const SizedBox(height: 6),
     };
-  }
-}
-
-class _Burbuja extends StatelessWidget {
-  const _Burbuja({required this.mensaje});
-
-  final MensajeChat mensaje;
-
-  @override
-  Widget build(BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
-    final deAvatar = mensaje.deAvatar;
-    return Align(
-      alignment: deAvatar ? Alignment.centerLeft : Alignment.centerRight,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        constraints: const BoxConstraints(maxWidth: 300),
-        decoration: BoxDecoration(
-          color: deAvatar ? esquema.surface : esquema.primary,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: esquema.outline),
-        ),
-        child: Text(mensaje.texto,
-            style: TextStyle(color: deAvatar ? esquema.onSurface : esquema.onPrimary)),
-      ),
-    );
   }
 }
 
@@ -230,10 +271,12 @@ class _AyudaCrisis extends StatelessWidget {
   final List<LineaAyuda> lineas;
 
   Future<void> _llamar(BuildContext context, String numero) async {
-    final ok = await launchUrl(Uri(scheme: 'tel', path: numero)).catchError((_) => false);
+    final ok = await launchUrl(Uri(scheme: 'tel', path: numero))
+        .catchError((_) => false);
     if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Marca el $numero desde tu teléfono.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Marca el $numero desde tu teléfono.')),
+      );
     }
   }
 
@@ -247,8 +290,10 @@ class _AyudaCrisis extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('No estás solo. Puedes hablar ahora con alguien:',
-                style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'No estás solo. Puedes hablar ahora con alguien:',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 8),
             for (final l in lineas)
               Padding(
@@ -256,7 +301,10 @@ class _AyudaCrisis extends StatelessWidget {
                 child: FilledButton.tonalIcon(
                   onPressed: () => _llamar(context, l.numero),
                   icon: const Icon(Icons.call),
-                  label: Text('${l.nombre} · ${l.numero}\n${l.horario}', textAlign: TextAlign.center),
+                  label: Text(
+                    '${l.nombre} · ${l.numero}\n${l.horario}',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
           ],
@@ -273,18 +321,19 @@ class _ErrorGuardado extends StatelessWidget {
   final Future<void> Function() onReintentar;
 
   String get _mensaje => switch (error) {
-        EvaluacionExcepcion(tipo: ErrorEvaluacion.yaExiste) =>
-          'Ya tienes una evaluación inicial registrada.',
-        EvaluacionExcepcion(tipo: ErrorEvaluacion.sinConexion) =>
-          'No hay conexión. Tus respuestas siguen aquí: inténtalo de nuevo.',
-        EvaluacionExcepcion(tipo: ErrorEvaluacion.sinPermiso) =>
-          'Tu sesión venció. Vuelve a iniciar sesión e inténtalo de nuevo.',
-        _ => 'No se pudieron guardar tus respuestas. Inténtalo de nuevo.',
-      };
+    EvaluacionExcepcion(tipo: ErrorEvaluacion.yaExiste) =>
+      'Ya tienes una evaluación inicial registrada.',
+    EvaluacionExcepcion(tipo: ErrorEvaluacion.sinConexion) =>
+      'No hay conexión. Tus respuestas siguen aquí: inténtalo de nuevo.',
+    EvaluacionExcepcion(tipo: ErrorEvaluacion.sinPermiso) =>
+      'Tu sesión venció. Vuelve a iniciar sesión e inténtalo de nuevo.',
+    _ => 'No se pudieron guardar tus respuestas. Inténtalo de nuevo.',
+  };
 
   @override
   Widget build(BuildContext context) {
-    final yaExiste = error is EvaluacionExcepcion &&
+    final yaExiste =
+        error is EvaluacionExcepcion &&
         (error! as EvaluacionExcepcion).tipo == ErrorEvaluacion.yaExiste;
     return Card(
       key: const ValueKey('error_guardado'),
@@ -296,7 +345,10 @@ class _ErrorGuardado extends StatelessWidget {
             Text(_mensaje),
             if (!yaExiste) ...[
               const SizedBox(height: 8),
-              FilledButton(onPressed: onReintentar, child: const Text('Reintentar')),
+              FilledButton(
+                onPressed: onReintentar,
+                child: const Text('Reintentar'),
+              ),
             ],
           ],
         ),

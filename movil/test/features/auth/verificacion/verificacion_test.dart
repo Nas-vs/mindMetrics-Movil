@@ -76,7 +76,10 @@ void main() {
     tearDown(() => container.dispose());
 
     test('arranca con la cuenta regresiva de 60 s (CA-5)', () {
-      expect(container.read(verificacionVistaModeloProvider).segundosParaReenviar, 60);
+      expect(
+        container.read(verificacionVistaModeloProvider).segundosParaReenviar,
+        60,
+      );
       expect(vm().puedeReenviar, isFalse);
     });
 
@@ -118,9 +121,12 @@ void main() {
       expect(estado.error, ErrorVerificacion.sinConexion);
     });
 
-    test('no se puede reenviar antes de que termine la cuenta regresiva', () async {
-      await vm().reenviar(argumentos);
-      expect(repo.reenvios, 0);
-    });
+    test(
+      'no se puede reenviar antes de que termine la cuenta regresiva',
+      () async {
+        await vm().reenviar(argumentos);
+        expect(repo.reenvios, 0);
+      },
+    );
   });
 }

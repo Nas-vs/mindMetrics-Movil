@@ -37,13 +37,16 @@ void main() {
       expect(e.ultimoError, 'error_network');
     });
 
-    test('solo cuenta el primer final; lo que llega después se ignora', () async {
-      final e = EscuchaUnaVez()
-        ..alResultado('sí', esFinal: true)
-        ..alResultado('no', esFinal: true)
-        ..cancelar();
-      expect(await e.futuro, 'sí');
-    });
+    test(
+      'solo cuenta el primer final; lo que llega después se ignora',
+      () async {
+        final e = EscuchaUnaVez()
+          ..alResultado('sí', esFinal: true)
+          ..alResultado('no', esFinal: true)
+          ..cancelar();
+        expect(await e.futuro, 'sí');
+      },
+    );
 
     test('un resultado final vacío conserva el parcial anterior', () async {
       final e = EscuchaUnaVez()
@@ -64,9 +67,12 @@ void main() {
       expect(elegirIdioma(['es-ES', 'es-MX']), 'es-MX');
     });
 
-    test('usa el idioma del sistema si es español y no está en la preferencia', () {
-      expect(elegirIdioma(['en_US', 'es_AR'], delSistema: 'es_AR'), 'es_AR');
-    });
+    test(
+      'usa el idioma del sistema si es español y no está en la preferencia',
+      () {
+        expect(elegirIdioma(['en_US', 'es_AR'], delSistema: 'es_AR'), 'es_AR');
+      },
+    );
 
     test('cualquier español antes que nada', () {
       expect(elegirIdioma(['fr-FR', 'es-PE']), 'es-PE');

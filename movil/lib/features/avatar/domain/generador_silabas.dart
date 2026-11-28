@@ -9,7 +9,7 @@ import 'dart:math' as math;
 /// controlador recibe ese nivel y este generador deja de usarse.
 class GeneradorSilabas {
   GeneradorSilabas({math.Random? aleatorio})
-      : _rnd = aleatorio ?? math.Random();
+    : _rnd = aleatorio ?? math.Random();
 
   final math.Random _rnd;
 

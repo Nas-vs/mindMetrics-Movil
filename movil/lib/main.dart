@@ -62,7 +62,9 @@ Future<void> main() async {
   final abrioDesdeNotificacion = await notificaciones.inicializar(
     alTocar: () => router.push(Rutas.encuesta),
   );
-  final recordatorio = RecordatorioServicio.real(notificaciones: notificaciones);
+  final recordatorio = RecordatorioServicio.real(
+    notificaciones: notificaciones,
+  );
   if (auth.currentSession != null) unawaited(recordatorio.reprogramar());
   auth.onAuthStateChange.listen((cambio) {
     if (cambio.event == AuthChangeEvent.signedIn) {

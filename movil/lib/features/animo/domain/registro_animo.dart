@@ -36,34 +36,33 @@ class RegistroAnimo {
     Set<int>? factores,
     String? nota,
     DateTime? actualizadoEnCliente,
-  }) =>
-      RegistroAnimo(
-        id: id,
-        fecha: fecha,
-        nivel: nivel ?? this.nivel,
-        emociones: emociones ?? this.emociones,
-        factores: factores ?? this.factores,
-        nota: nota ?? this.nota,
-        actualizadoEnCliente: actualizadoEnCliente ?? this.actualizadoEnCliente,
-      );
+  }) => RegistroAnimo(
+    id: id,
+    fecha: fecha,
+    nivel: nivel ?? this.nivel,
+    emociones: emociones ?? this.emociones,
+    factores: factores ?? this.factores,
+    nota: nota ?? this.nota,
+    actualizadoEnCliente: actualizadoEnCliente ?? this.actualizadoEnCliente,
+  );
 
   Map<String, dynamic> aJson() => {
-        'id': id,
-        'fecha': fecha,
-        'nivel': nivel,
-        'emociones': emociones.toList()..sort(),
-        'factores': factores.toList()..sort(),
-        'nota': nota,
-        'actualizado_en_cliente': actualizadoEnCliente.toUtc().toIso8601String(),
-      };
+    'id': id,
+    'fecha': fecha,
+    'nivel': nivel,
+    'emociones': emociones.toList()..sort(),
+    'factores': factores.toList()..sort(),
+    'nota': nota,
+    'actualizado_en_cliente': actualizadoEnCliente.toUtc().toIso8601String(),
+  };
 
   /// Acepta tanto el JSON de la RPC (`emociones: [1,2]`) como la fila con
   /// tablas anidadas (`registro_emociones: [{emocion_id: 1}]`).
   factory RegistroAnimo.desdeJson(Map<String, dynamic> j) {
     Set<int> ids(dynamic lista, String campo) => {
-          for (final e in (lista as List? ?? const []))
-            e is Map ? (e[campo] as num).toInt() : (e as num).toInt(),
-        };
+      for (final e in (lista as List? ?? const []))
+        e is Map ? (e[campo] as num).toInt() : (e as num).toInt(),
+    };
     return RegistroAnimo(
       id: j['id'] as String,
       fecha: j['fecha'] as String,
@@ -71,8 +70,9 @@ class RegistroAnimo {
       emociones: ids(j['emociones'] ?? j['registro_emociones'], 'emocion_id'),
       factores: ids(j['factores'] ?? j['registro_factores'], 'factor_id'),
       nota: j['nota'] as String?,
-      actualizadoEnCliente:
-          DateTime.parse(j['actualizado_en_cliente'] as String),
+      actualizadoEnCliente: DateTime.parse(
+        j['actualizado_en_cliente'] as String,
+      ),
     );
   }
 }
@@ -104,6 +104,7 @@ class NivelAnimo {
 }
 
 /// Día local AAAA-MM-DD. Mismo formato que `RegistroHoySupabase` (RF-22).
-String fechaLocal(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+String fechaLocal(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';

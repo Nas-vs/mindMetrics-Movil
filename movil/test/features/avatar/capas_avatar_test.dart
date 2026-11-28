@@ -12,12 +12,16 @@ const _hablando = EstadoAvatar(actividad: ActividadAvatar.hablando);
 void main() {
   group('ojosPara', () {
     test('neutral en reposo -> abiertos', () {
-      expect(CapasAvatar.ojosPara(EstadoAvatar.inicial, parpadeando: false),
-          CapaOjos.abiertos);
+      expect(
+        CapasAvatar.ojosPara(EstadoAvatar.inicial, parpadeando: false),
+        CapaOjos.abiertos,
+      );
     });
     test('parpadeo -> cerrados', () {
-      expect(CapasAvatar.ojosPara(EstadoAvatar.inicial, parpadeando: true),
-          CapaOjos.cerrados);
+      expect(
+        CapasAvatar.ojosPara(EstadoAvatar.inicial, parpadeando: true),
+        CapaOjos.cerrados,
+      );
     });
     test('alegre no parpadea (ya están entrecerrados)', () {
       const alegre = EstadoAvatar(emocion: EmocionAvatar.alegre);
@@ -29,7 +33,9 @@ void main() {
     });
     test('pensando gana sobre la emoción', () {
       const e = EstadoAvatar(
-          actividad: ActividadAvatar.pensando, emocion: EmocionAvatar.alegre);
+        actividad: ActividadAvatar.pensando,
+        emocion: EmocionAvatar.alegre,
+      );
       expect(CapasAvatar.ojosPara(e, parpadeando: false), CapaOjos.pensando);
     });
   });
@@ -39,23 +45,32 @@ void main() {
       expect(CapasAvatar.bocaPara(EstadoAvatar.inicial), CapaBoca.sonrisa);
     });
     test('alegre -> alegre', () {
-      expect(CapasAvatar.bocaPara(const EstadoAvatar(emocion: EmocionAvatar.alegre)),
-          CapaBoca.alegre);
+      expect(
+        CapasAvatar.bocaPara(const EstadoAvatar(emocion: EmocionAvatar.alegre)),
+        CapaBoca.alegre,
+      );
     });
     test('empático -> suave', () {
       expect(
-          CapasAvatar.bocaPara(const EstadoAvatar(emocion: EmocionAvatar.empatico)),
-          CapaBoca.suave);
+        CapasAvatar.bocaPara(
+          const EstadoAvatar(emocion: EmocionAvatar.empatico),
+        ),
+        CapaBoca.suave,
+      );
     });
     test('pensando -> pensando', () {
       expect(
-          CapasAvatar.bocaPara(
-              const EstadoAvatar(actividad: ActividadAvatar.pensando)),
-          CapaBoca.pensando);
+        CapasAvatar.bocaPara(
+          const EstadoAvatar(actividad: ActividadAvatar.pensando),
+        ),
+        CapaBoca.pensando,
+      );
     });
     test('el nivel de voz se ignora si no habla', () {
-      expect(CapasAvatar.bocaPara(EstadoAvatar.inicial, nivelVoz: 1),
-          CapaBoca.sonrisa);
+      expect(
+        CapasAvatar.bocaPara(EstadoAvatar.inicial, nivelVoz: 1),
+        CapaBoca.sonrisa,
+      );
     });
   });
 
@@ -77,8 +92,9 @@ void main() {
     });
     test('vocal redonda cambia media por o', () {
       expect(
-          CapasAvatar.bocaPara(_hablando, nivelVoz: 0.5, vocalRedonda: true),
-          CapaBoca.o);
+        CapasAvatar.bocaPara(_hablando, nivelVoz: 0.5, vocalRedonda: true),
+        CapaBoca.o,
+      );
     });
     test('siempre devuelve un visema', () {
       for (var n = 0.0; n <= 1.0; n += 0.05) {
@@ -114,8 +130,11 @@ void main() {
         for (final capa in CapasAvatar.todas) {
           final archivo = File(p.ruta(capa));
           expect(archivo.existsSync(), isTrue, reason: 'falta ${archivo.path}');
-          expect(archivo.readAsStringSync(), contains('viewBox="0 0 240 240"'),
-              reason: archivo.path);
+          expect(
+            archivo.readAsStringSync(),
+            contains('viewBox="0 0 240 240"'),
+            reason: archivo.path,
+          );
         }
       });
     }

@@ -38,7 +38,8 @@ class RestablecerContrasenaVistaModelo
       ref.read(recuperarContrasenaRepositorioProvider).cancelar();
 }
 
-final restablecerContrasenaVistaModeloProvider = NotifierProvider.autoDispose<
-    RestablecerContrasenaVistaModelo, RestablecerContrasenaEstado>(
-  RestablecerContrasenaVistaModelo.new,
-);
+final restablecerContrasenaVistaModeloProvider =
+    NotifierProvider.autoDispose<
+      RestablecerContrasenaVistaModelo,
+      RestablecerContrasenaEstado
+    >(RestablecerContrasenaVistaModelo.new);

@@ -19,9 +19,9 @@ class HomeViewModel extends ChangeNotifier {
     HomeRepository? repository,
     DateTime Function()? ahora,
     Listenable? recargarCuando,
-  })  : _repository = repository ?? HomeRepositorySupabase(),
-        _ahora = ahora ?? DateTime.now,
-        _recargarCuando = recargarCuando ?? animoGuardado {
+  }) : _repository = repository ?? HomeRepositorySupabase(),
+       _ahora = ahora ?? DateTime.now,
+       _recargarCuando = recargarCuando ?? animoGuardado {
     _recargarCuando.addListener(loadSummary);
     _ciclo = AppLifecycleListener(onResume: loadSummary);
     _escucharCambiosDeSesion();
@@ -43,7 +43,9 @@ class HomeViewModel extends ChangeNotifier {
 
   void _escucharCambiosDeSesion() {
     try {
-      _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((_) => loadSummary());
+      _authSub = Supabase.instance.client.auth.onAuthStateChange.listen(
+        (_) => loadSummary(),
+      );
     } catch (_) {
       // En pruebas sin Supabase inicializado no se suscribe al stream.
     }
@@ -79,7 +81,8 @@ class HomeViewModel extends ChangeNotifier {
 
   List<DiaSemana> get semana => _summary.semana;
 
-  String get tituloSemana => HomeSummaryModel.tituloSemana(_summary.semana, _ahora());
+  String get tituloSemana =>
+      HomeSummaryModel.tituloSemana(_summary.semana, _ahora());
 
   DateTime get hoy => _ahora();
 
@@ -87,12 +90,28 @@ class HomeViewModel extends ChangeNotifier {
   String get fechaActual => formatearFechaLarga(_ahora());
 
   static const _diasSemana = [
-    'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo',
+    'lunes',
+    'martes',
+    'miércoles',
+    'jueves',
+    'viernes',
+    'sábado',
+    'domingo',
   ];
 
   static const _meses = [
-    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
   ];
 
   /// Formatea [fecha] como `<día de semana>, <día> de <mes>`.

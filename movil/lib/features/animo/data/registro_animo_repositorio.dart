@@ -63,7 +63,10 @@ class RegistroAnimoSupabase implements RegistroAnimoRepositorio {
         .order('orden');
     return [
       for (final f in filas)
-        OpcionCatalogo(id: (f['id'] as num).toInt(), nombre: f['nombre'] as String),
+        OpcionCatalogo(
+          id: (f['id'] as num).toInt(),
+          nombre: f['nombre'] as String,
+        ),
     ];
   }
 
@@ -75,8 +78,10 @@ class RegistroAnimoSupabase implements RegistroAnimoRepositorio {
 
     final fila = await _db
         .from('registros_animo')
-        .select('id, fecha, nivel, nota, actualizado_en_cliente, '
-            'registro_emociones(emocion_id), registro_factores(factor_id)')
+        .select(
+          'id, fecha, nivel, nota, actualizado_en_cliente, '
+          'registro_emociones(emocion_id), registro_factores(factor_id)',
+        )
         .eq('fecha', fecha)
         .maybeSingle();
     return fila == null ? null : RegistroAnimo.desdeJson(fila);
@@ -103,16 +108,19 @@ class RegistroAnimoSupabase implements RegistroAnimoRepositorio {
   /// true = ya no está en la cola (subido o rechazado por el servidor).
   Future<bool> _subir(RegistroAnimo r) async {
     try {
-      await _db.rpc('guardar_registro_animo', params: {
-        'p_id': r.id,
-        'p_fecha': r.fecha,
-        'p_nivel': r.nivel,
-        'p_emociones': r.emociones.toList(),
-        'p_factores': r.factores.toList(),
-        // '' borra la nota en el servidor; null la conservaría.
-        'p_nota': r.nota ?? '',
-        'p_actualizado_en': r.actualizadoEnCliente.toUtc().toIso8601String(),
-      });
+      await _db.rpc(
+        'guardar_registro_animo',
+        params: {
+          'p_id': r.id,
+          'p_fecha': r.fecha,
+          'p_nivel': r.nivel,
+          'p_emociones': r.emociones.toList(),
+          'p_factores': r.factores.toList(),
+          // '' borra la nota en el servidor; null la conservaría.
+          'p_nota': r.nota ?? '',
+          'p_actualizado_en': r.actualizadoEnCliente.toUtc().toIso8601String(),
+        },
+      );
     } on PostgrestException {
       // Error de validación (ej. emocion_invalida): reintentar no lo arregla.
       // Se saca de la cola y se propaga para que la pantalla lo muestre.
@@ -126,7 +134,8 @@ class RegistroAnimoSupabase implements RegistroAnimoRepositorio {
   }
 
   Future<void> _quitar(String fecha) async {
-    final cola = await _leerCola()..remove(fecha);
+    final cola = await _leerCola()
+      ..remove(fecha);
     await _escribirCola(cola);
   }
 
@@ -134,19 +143,26 @@ class RegistroAnimoSupabase implements RegistroAnimoRepositorio {
     final texto = await _almacen.leer(_claveCola);
     if (texto == null || texto.isEmpty) return {};
     final mapa = jsonDecode(texto) as Map<String, dynamic>;
-    return mapa.map((k, v) =>
-        MapEntry(k, RegistroAnimo.desdeJson(v as Map<String, dynamic>)));
+    return mapa.map(
+      (k, v) => MapEntry(k, RegistroAnimo.desdeJson(v as Map<String, dynamic>)),
+    );
   }
 
-  Future<void> _escribirCola(Map<String, RegistroAnimo> cola) => _almacen
-      .escribir(_claveCola, jsonEncode(cola.map((k, v) => MapEntry(k, v.aJson()))));
+  Future<void> _escribirCola(Map<String, RegistroAnimo> cola) =>
+      _almacen.escribir(
+        _claveCola,
+        jsonEncode(cola.map((k, v) => MapEntry(k, v.aJson()))),
+      );
 
   @override
   Future<AlertaBienestar?> alertaPendiente() async {
     final r = await _db.rpc('alerta_pendiente');
     if (r == null) return null;
     final j = r as Map<String, dynamic>;
-    return AlertaBienestar(id: j['id'] as String, motivo: j['motivo'] as String);
+    return AlertaBienestar(
+      id: j['id'] as String,
+      motivo: j['motivo'] as String,
+    );
   }
 
   @override

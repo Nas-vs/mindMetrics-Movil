@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../domain/juego.dart';
 import '../../domain/sesion_juego.dart';
 import '../viewmodels/ejecucion_juego_viewmodel.dart';
+import 'mecanicas_juego.dart';
 
 /// Pantalla base que envuelve la ejecución inmersiva de cualquier juego (RF-15).
 class EjecucionJuegoScreen extends StatefulWidget {
@@ -150,6 +151,20 @@ class _EjecucionJuegoScreenState extends State<EjecucionJuegoScreen>
                   juego: widget.viewModel.juego,
                   segundos: widget.viewModel.segundosTranscurridos,
                   onPausar: _mostrarDialogoPausa,
+                  // RF-17/18/19: la mecánica de cada juego. Se vuelve a crear
+                  // al reiniciar (key = intento).
+                  mecanica: mecanicaPara(
+                    widget.viewModel.juego,
+                    pausado: fase == FaseJuego.pausado,
+                    alTerminar: (detalle, completo) {
+                      _restaurarBarras();
+                      widget.viewModel.finalizarJuego(
+                        detalle: detalle,
+                        completo: completo,
+                      );
+                    },
+                  ),
+                  intento: widget.viewModel.intento,
                   onCompletar: () {
                     _restaurarBarras();
                     widget.viewModel.finalizarJuego();
@@ -354,12 +369,18 @@ class _VistaPartidaActiva extends StatelessWidget {
     required this.segundos,
     required this.onPausar,
     required this.onCompletar,
+    this.mecanica,
+    this.intento = 0,
   });
 
   final Juego juego;
   final int segundos;
   final VoidCallback onPausar;
   final VoidCallback onCompletar;
+
+  /// Juego interactivo (RF-17/18/19). Null = vista genérica con "Completar".
+  final Widget? mecanica;
+  final int intento;
 
   String _formatoTiempo(int s) {
     final m = (s ~/ 60).toString().padLeft(2, '0');
@@ -405,46 +426,53 @@ class _VistaPartidaActiva extends StatelessWidget {
               ),
             ],
           ),
-          const Spacer(),
-
-          // Canvas central interactivo del juego
-          Icon(juego.icono, size: 90, color: juego.objetivo.color),
-          const SizedBox(height: 16),
-          Text(
-            juego.nombre,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
+          if (mecanica != null) ...[
+            const SizedBox(height: 8),
+            Expanded(
+              child: KeyedSubtree(key: ValueKey(intento), child: mecanica!),
             ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            '¡Respira y concéntrate en tu momento!',
-            style: TextStyle(color: AppColors.textMuted),
-          ),
+          ] else ...[
+            const Spacer(),
 
-          const Spacer(),
+            // Canvas central interactivo del juego
+            Icon(juego.icono, size: 90, color: juego.objetivo.color),
+            const SizedBox(height: 16),
+            Text(
+              juego.nombre,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textDark,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              '¡Respira y concéntrate en tu momento!',
+              style: TextStyle(color: AppColors.textMuted),
+            ),
 
-          // Botón para completar la actividad
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primaryTeal,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+            const Spacer(),
+
+            // Botón para completar la actividad
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primaryTeal,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
+                icon: const Icon(Icons.check_circle_outline_rounded),
+                label: const Text(
+                  'Completar sesión',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                onPressed: onCompletar,
               ),
-              icon: const Icon(Icons.check_circle_outline_rounded),
-              label: const Text(
-                'Completar sesión',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              onPressed: onCompletar,
             ),
-          ),
+          ],
           const SizedBox(height: 12),
         ],
       ),

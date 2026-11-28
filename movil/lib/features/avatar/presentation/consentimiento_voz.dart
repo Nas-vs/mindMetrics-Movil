@@ -8,7 +8,10 @@ enum ModoConversacion { voz, texto, formulario }
 /// Es un dato sensible (salud mental): el usuario debe saber que el
 /// reconocimiento lo hace Google (Android) o Apple (iOS) y que siempre puede
 /// escribir o usar el formulario clásico.
-Future<ModoConversacion?> pedirModoConversacion(BuildContext context, {required String mascota}) {
+Future<ModoConversacion?> pedirModoConversacion(
+  BuildContext context, {
+  required String mascota,
+}) {
   return showModalBottomSheet<ModoConversacion>(
     context: context,
     isScrollControlled: true,
@@ -20,7 +23,10 @@ Future<ModoConversacion?> pedirModoConversacion(BuildContext context, {required 
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('¿Cómo quieres responder?', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              '¿Cómo quieres responder?',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             Text(
               '$mascota te hará unas preguntas. Si eliges hablar, tu celular convierte tu voz '
@@ -44,7 +50,8 @@ Future<ModoConversacion?> pedirModoConversacion(BuildContext context, {required 
             ),
             TextButton(
               key: const ValueKey('modo_formulario'),
-              onPressed: () => Navigator.pop(context, ModoConversacion.formulario),
+              onPressed: () =>
+                  Navigator.pop(context, ModoConversacion.formulario),
               child: const Text('Prefiero el formulario'),
             ),
           ],

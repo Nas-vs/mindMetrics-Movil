@@ -31,6 +31,31 @@ class Rutas {
   /// Evaluación inicial conversando con la mascota (avatar por voz).
   static const avatar = '/avatar';
 
+  /// RF-12: actividades programadas.
+  static const actividades = '/actividades';
+
+  /// RF-13: hábitos del día.
+  static const habitos = '/habitos';
+
+  /// RF-20 + avatar fase 6: resultado, evaluación inicial y encuesta diaria.
+  static const cuestionarios = '/cuestionarios';
+
+  /// RF-20: evaluación inicial con el formulario clásico (alternativa a la
+  /// mascota). Se permite aunque la evaluación esté pendiente.
+  static const formularioInicial = '/formulario-inicial';
+
+  /// RF-20: encuesta diaria de hábitos y estrés.
+  static const encuestaDiaria = '/encuesta-diaria';
+
+  /// RF-21: citas con psicólogo.
+  static const citas = '/citas';
+
+  /// RF-24: cambiar contraseña con la sesión iniciada.
+  static const cambiarContrasena = '/cambiar-contrasena';
+
+  /// RF-25: eliminar la cuenta.
+  static const eliminarCuenta = '/eliminar-cuenta';
+
   /// RF-01: carrusel de bienvenida (solo la primera vez).
   static const bienvenida = '/bienvenida';
 

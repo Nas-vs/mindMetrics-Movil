@@ -31,7 +31,8 @@ void main() {
       EstadoEvaluacionInicial(
         usuarioActual: () => usuario,
         cambiosDeSesion: sesion.stream,
-        yaTieneEvaluacion: consulta ??
+        yaTieneEvaluacion:
+            consulta ??
             (id) async {
               consultas.add(id);
               return tieneEvaluacion[id] ?? false;
@@ -107,19 +108,24 @@ void main() {
     expect(e.situacion, SituacionEvaluacion.desconocida);
   });
 
-  test('si cambia el usuario mientras consulta, se ignora la respuesta vieja', () async {
-    final respuestas = <String, Completer<bool>>{};
-    usuario = 'u1';
-    final e = crear(consulta: (id) => (respuestas[id] = Completer<bool>()).future);
-    usuario = 'u2';
-    await evento();
-    respuestas['u1']!.complete(false); // u1 "pendiente" llega tarde
-    await esperar();
-    expect(e.situacion, SituacionEvaluacion.desconocida);
-    respuestas['u2']!.complete(true);
-    await esperar();
-    expect(e.situacion, SituacionEvaluacion.completa);
-  });
+  test(
+    'si cambia el usuario mientras consulta, se ignora la respuesta vieja',
+    () async {
+      final respuestas = <String, Completer<bool>>{};
+      usuario = 'u1';
+      final e = crear(
+        consulta: (id) => (respuestas[id] = Completer<bool>()).future,
+      );
+      usuario = 'u2';
+      await evento();
+      respuestas['u1']!.complete(false); // u1 "pendiente" llega tarde
+      await esperar();
+      expect(e.situacion, SituacionEvaluacion.desconocida);
+      respuestas['u2']!.complete(true);
+      await esperar();
+      expect(e.situacion, SituacionEvaluacion.completa);
+    },
+  );
 
   test('avisa a los listeners (el router se reevalúa)', () async {
     final e = crear();

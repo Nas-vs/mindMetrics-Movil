@@ -24,9 +24,12 @@ class ResultadoEvaluacion {
     this.calculadoEn,
   });
 
-  const ResultadoEvaluacion.desconocido() : this(estado: EstadoEvaluacion.desconocido);
-  const ResultadoEvaluacion.pendiente() : this(estado: EstadoEvaluacion.pendiente);
-  const ResultadoEvaluacion.calculando() : this(estado: EstadoEvaluacion.calculando);
+  const ResultadoEvaluacion.desconocido()
+    : this(estado: EstadoEvaluacion.desconocido);
+  const ResultadoEvaluacion.pendiente()
+    : this(estado: EstadoEvaluacion.pendiente);
+  const ResultadoEvaluacion.calculando()
+    : this(estado: EstadoEvaluacion.calculando);
 
   final EstadoEvaluacion estado;
 
@@ -42,15 +45,16 @@ class ResultadoEvaluacion {
   static const _etiquetas = ['Muy bajo', 'Bajo', 'Moderado', 'Alto', 'Crítico'];
 
   String get textoCorto => switch (estado) {
-        EstadoEvaluacion.listo => 'Riesgo ${_etiquetas[nivel! - 1].toLowerCase()}',
-        EstadoEvaluacion.calculando => 'En cálculo…',
-        EstadoEvaluacion.pendiente => 'Pendiente',
-        EstadoEvaluacion.desconocido => 'Sin datos',
-      };
+    EstadoEvaluacion.listo => 'Riesgo ${_etiquetas[nivel! - 1].toLowerCase()}',
+    EstadoEvaluacion.calculando => 'En cálculo…',
+    EstadoEvaluacion.pendiente => 'Pendiente',
+    EstadoEvaluacion.desconocido => 'Sin datos',
+  };
 
   String? get etiqueta => nivel == null ? null : _etiquetas[nivel! - 1];
 
-  factory ResultadoEvaluacion.desdeJson(Map<String, dynamic> j) => ResultadoEvaluacion(
+  factory ResultadoEvaluacion.desdeJson(Map<String, dynamic> j) =>
+      ResultadoEvaluacion(
         estado: EstadoEvaluacion.listo,
         nivel: (j['nivel'] as num).toInt(),
         origen: j['origen'] as String?,
@@ -92,9 +96,11 @@ class HomeSummaryModel {
   /// Lunes a domingo de la última semana con al menos un registro.
   final List<DiaSemana> semana;
 
-  factory HomeSummaryModel.initial() => const HomeSummaryModel(username: 'Usuario');
+  factory HomeSummaryModel.initial() =>
+      const HomeSummaryModel(username: 'Usuario');
 
-  NivelAnimo? get nivelHoy => animoHoy == null ? null : NivelAnimo.de(animoHoy!);
+  NivelAnimo? get nivelHoy =>
+      animoHoy == null ? null : NivelAnimo.de(animoHoy!);
 
   bool get semanaTieneRegistros => semana.any((d) => d.nivel != null);
 
@@ -120,7 +126,10 @@ class HomeSummaryModel {
 
   /// Semana (lunes–domingo) que contiene el registro más reciente. Sin
   /// registros, la semana actual vacía.
-  static List<DiaSemana> ultimaSemanaRegistrada(Map<String, int> niveles, DateTime hoy) {
+  static List<DiaSemana> ultimaSemanaRegistrada(
+    Map<String, int> niveles,
+    DateTime hoy,
+  ) {
     var referencia = _soloFecha(hoy);
     if (niveles.isNotEmpty) {
       final ultima = niveles.keys.reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
@@ -128,8 +137,11 @@ class HomeSummaryModel {
     }
     // DateTime(año, mes, día ± n) normaliza el desborde de mes y evita los
     // saltos de horario de verano que tendría sumar Duration(days: n).
-    final lunes = DateTime(referencia.year, referencia.month,
-        referencia.day - (referencia.weekday - DateTime.monday));
+    final lunes = DateTime(
+      referencia.year,
+      referencia.month,
+      referencia.day - (referencia.weekday - DateTime.monday),
+    );
     return [
       for (var i = 0; i < 7; i++)
         () {
@@ -140,8 +152,18 @@ class HomeSummaryModel {
   }
 
   static const _mesesCortos = [
-    'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-    'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
   ];
 
   /// "Esta semana" o "Semana del 16 al 22 nov" / "Semana del 30 nov al 6 dic".

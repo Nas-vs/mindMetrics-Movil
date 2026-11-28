@@ -7,10 +7,16 @@ void main() {
 
   group('fechaNacimiento (regla del trigger crear_perfil_inicial)', () {
     test('PU-01: cumple 18 años exactamente hoy -> válida', () {
-      expect(ValidadoresRegistro.fechaNacimiento(DateTime(2008, 10, 5), hoy), isNull);
+      expect(
+        ValidadoresRegistro.fechaNacimiento(DateTime(2008, 10, 5), hoy),
+        isNull,
+      );
     });
     test('PU-02: cumple 18 años mañana -> inválida', () {
-      expect(ValidadoresRegistro.fechaNacimiento(DateTime(2008, 10, 6), hoy), isNotNull);
+      expect(
+        ValidadoresRegistro.fechaNacimiento(DateTime(2008, 10, 6), hoy),
+        isNotNull,
+      );
     });
     test('sin fecha -> inválida', () {
       expect(ValidadoresRegistro.fechaNacimiento(null, hoy), isNotNull);
@@ -27,7 +33,10 @@ void main() {
       expect(ValidadoresRegistro.contrasena('Abcdef1!'), isNull);
     });
     test('confirmación distinta -> inválida', () {
-      expect(ValidadoresRegistro.confirmarContrasena('Abcdef1?', 'Abcdef1!'), isNotNull);
+      expect(
+        ValidadoresRegistro.confirmarContrasena('Abcdef1?', 'Abcdef1!'),
+        isNotNull,
+      );
     });
   });
 

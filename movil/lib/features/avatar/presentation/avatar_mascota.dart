@@ -80,7 +80,8 @@ class _AvatarMascotaState extends State<AvatarMascota>
       _finParpadeo = transcurrido + _duracionParpadeo;
       // 1 de cada 6 veces, parpadeo doble (se ve más natural).
       final doble = _rnd.nextInt(6) == 0;
-      _proximoParpadeo = transcurrido +
+      _proximoParpadeo =
+          transcurrido +
           (doble
               ? const Duration(milliseconds: 300)
               : Duration(milliseconds: 2500 + _rnd.nextInt(3000)));
@@ -111,8 +112,9 @@ class _AvatarMascotaState extends State<AvatarMascota>
     final escala = widget.tamano / 240;
 
     final hablando = estado.actividad == ActividadAvatar.hablando;
-    final nivel =
-        hablando ? (c.usaNivelExterno ? c.nivelVoz : _silabas.nivel) : 0.0;
+    final nivel = hablando
+        ? (c.usaNivelExterno ? c.nivelVoz : _silabas.nivel)
+        : 0.0;
     final ojos = CapasAvatar.ojosPara(
       estado,
       parpadeando: !sinMovimiento && ahora < _finParpadeo,
@@ -126,8 +128,9 @@ class _AvatarMascotaState extends State<AvatarMascota>
     // Ciclo de respiración (3,2 s) y balanceo lento (5,3 s).
     final onda = math.sin(2 * math.pi * t / 3.2);
     final balanceo = math.sin(2 * math.pi * t / 5.3);
-    final inclinacion =
-        estado.actividad == ActividadAvatar.escuchando ? 0.06 : 0.0;
+    final inclinacion = estado.actividad == ActividadAvatar.escuchando
+        ? 0.06
+        : 0.0;
 
     double dy = 0, rot = inclinacion * amp, sx = 1, sy = 1, sombraX = 1;
     var ancla = Alignment.center;
@@ -207,8 +210,9 @@ class _AvatarMascotaState extends State<AvatarMascota>
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: widget.personaje.colorAcento
-                .withValues(alpha: 0.55 * (1 - p)),
+            color: widget.personaje.colorAcento.withValues(
+              alpha: 0.55 * (1 - p),
+            ),
             width: 3 * widget.tamano / 240,
           ),
         ),

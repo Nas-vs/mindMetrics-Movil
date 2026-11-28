@@ -16,7 +16,8 @@ class RegistroHoySupabase implements RegistroHoyRepositorio {
   @override
   Future<bool> yaRegistroHoy() async {
     final ahora = DateTime.now();
-    final hoy = '${ahora.year.toString().padLeft(4, '0')}-'
+    final hoy =
+        '${ahora.year.toString().padLeft(4, '0')}-'
         '${ahora.month.toString().padLeft(2, '0')}-'
         '${ahora.day.toString().padLeft(2, '0')}';
     final fila = await _db
