@@ -24,8 +24,7 @@ class NotificacionesFalsas implements NotificacionesServicio {
     required DateTime cuando,
     required String titulo,
     required String texto,
-  }) async =>
-      programadas[id] = cuando;
+  }) async => programadas[id] = cuando;
 
   @override
   Future<void> cancelar(int id) async => programadas.remove(id);
@@ -34,7 +33,10 @@ class NotificacionesFalsas implements NotificacionesServicio {
   Future<void> cancelarTodas() async => programadas.clear();
 
   @override
-  Future<void> mostrarAhora({required String titulo, required String texto}) async {}
+  Future<void> mostrarAhora({
+    required String titulo,
+    required String texto,
+  }) async {}
 }
 
 class RegistroHoyFalso implements RegistroHoyRepositorio {
@@ -71,8 +73,7 @@ void main() {
     expect(notificaciones.vecesPermisoPedido, 0);
   });
 
-  test('CA-1: tras el primer registro explica y, si acepta, pide permiso y programa',
-      () async {
+  test('CA-1: tras el primer registro explica y, si acepta, pide permiso y programa', () async {
     var preguntas = 0;
     final activo = await servicio.despuesDeRegistrarAnimo(
       preguntarAlUsuario: () async {
@@ -99,24 +100,35 @@ void main() {
     expect(notificaciones.vecesPermisoPedido, 0, reason: 'dijo "Ahora no"');
   });
 
-  test('si niega el permiso del sistema, el recordatorio queda apagado', () async {
-    notificaciones.permiso = false;
-    final activo = await servicio.activar();
-    expect(activo, isFalse);
-    expect((await preferencias.leer()).activo, isFalse);
-    expect(notificaciones.programadas, isEmpty);
-  });
+  test(
+    'si niega el permiso del sistema, el recordatorio queda apagado',
+    () async {
+      notificaciones.permiso = false;
+      final activo = await servicio.activar();
+      expect(activo, isFalse);
+      expect((await preferencias.leer()).activo, isFalse);
+      expect(notificaciones.programadas, isEmpty);
+    },
+  );
 
-  test('CA-3: al registrar el ánimo se cancela la notificación de hoy', () async {
-    await servicio.activar();
-    expect(notificaciones.programadas.containsKey(idHoy), isTrue);
+  test(
+    'CA-3: al registrar el ánimo se cancela la notificación de hoy',
+    () async {
+      await servicio.activar();
+      expect(notificaciones.programadas.containsKey(idHoy), isTrue);
 
-    await servicio.despuesDeRegistrarAnimo(preguntarAlUsuario: () async => true);
+      await servicio.despuesDeRegistrarAnimo(
+        preguntarAlUsuario: () async => true,
+      );
 
-    expect(notificaciones.programadas.containsKey(idHoy), isFalse);
-    expect(notificaciones.programadas.containsKey(20261110), isTrue,
-        reason: 'mañana sí debe sonar');
-  });
+      expect(notificaciones.programadas.containsKey(idHoy), isFalse);
+      expect(
+        notificaciones.programadas.containsKey(20261110),
+        isTrue,
+        reason: 'mañana sí debe sonar',
+      );
+    },
+  );
 
   test('CA-3: al reprogramar no se agenda hoy si ya registró', () async {
     registroHoy.registro = true;

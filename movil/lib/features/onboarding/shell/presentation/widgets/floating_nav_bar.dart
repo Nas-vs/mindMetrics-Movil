@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 
@@ -22,11 +23,7 @@ class FloatingNavBar extends StatelessWidget {
         color: AppColors.navBarTeal,
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
-          BoxShadow(
-            color: Colors.black38,
-            offset: Offset(0, 4),
-            blurRadius: 8,
-          ),
+          BoxShadow(color: Colors.black38, offset: Offset(0, 4), blurRadius: 8),
         ],
       ),
       child: Row(

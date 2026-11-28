@@ -16,7 +16,9 @@ class _GuionFijo extends GuionRepositorio {
   final Guion guion;
 
   @override
-  Future<Guion> cargar([String ruta = GuionRepositorio.encuestaInicial]) async => guion;
+  Future<Guion> cargar([
+    String ruta = GuionRepositorio.encuestaInicial,
+  ]) async => guion;
 }
 
 /// Voz controlada por la prueba: habla al instante y escucha hasta que la
@@ -58,29 +60,37 @@ void main() {
     required ModoConversacion? modo,
     PrepararVoz? prepararVoz,
   }) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () async {
-            resultado = await Navigator.of(context).push<ResultadoConversacion>(MaterialPageRoute(
-              builder: (_) => ConversacionPagina(
-                repositorioGuion: _GuionFijo(guion),
-                elegirModo: (_) async => modo,
-                prepararVoz: prepararVoz ?? () async => (null, null),
-                guardar: (fila) async => guardadas.add(fila),
-              ),
-            ));
-          },
-          child: const Text('abrir'),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              resultado = await Navigator.of(context)
+                  .push<ResultadoConversacion>(
+                    MaterialPageRoute(
+                      builder: (_) => ConversacionPagina(
+                        repositorioGuion: _GuionFijo(guion),
+                        elegirModo: (_) async => modo,
+                        prepararVoz: prepararVoz ?? () async => (null, null),
+                        guardar: (fila) async => guardadas.add(fila),
+                      ),
+                    ),
+                  );
+            },
+            child: const Text('abrir'),
+          ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('abrir'));
     await tester.pump(); // navega
-    await tester.pump(const Duration(milliseconds: 400)); // transición + arranque
+    await tester.pump(
+      const Duration(milliseconds: 400),
+    ); // transición + arranque
   }
 
-  String subtitulo(WidgetTester tester) => tester.widget<Text>(find.byKey(const ValueKey('subtitulo'))).data!;
+  String subtitulo(WidgetTester tester) =>
+      tester.widget<Text>(find.byKey(const ValueKey('subtitulo'))).data!;
 
   Future<void> escribir(WidgetTester tester, String texto) async {
     await tester.enterText(find.byKey(const ValueKey('entrada')), texto);
@@ -88,7 +98,9 @@ void main() {
     await tester.pump(const Duration(seconds: 5)); // deja terminar de "hablar"
   }
 
-  testWidgets('escribiendo: saluda con el nombre de la mascota y avanza', (tester) async {
+  testWidgets('escribiendo: saluda con el nombre de la mascota y avanza', (
+    tester,
+  ) async {
     await abrir(tester, modo: ModoConversacion.texto);
     await tester.pump(const Duration(seconds: 5));
     expect(subtitulo(tester), contains('Soy Nimbus'));
@@ -97,7 +109,9 @@ void main() {
     expect(subtitulo(tester), contains('situación sentimental'));
   });
 
-  testWidgets('crisis: muestra las líneas de ayuda con botón de llamar', (tester) async {
+  testWidgets('crisis: muestra las líneas de ayuda con botón de llamar', (
+    tester,
+  ) async {
     await abrir(tester, modo: ModoConversacion.texto);
     await tester.pump(const Duration(seconds: 5));
     await escribir(tester, 'no quiero vivir');
@@ -112,10 +126,15 @@ void main() {
     expect(find.byKey(const ValueKey('ayuda_crisis')), findsOneWidget);
     expect(find.textContaining('Línea 106'), findsWidgets);
     // ...y trae un botón de llamar por cada línea del guion.
-    expect(find.byIcon(Icons.call, skipOffstage: false), findsNWidgets(guion.crisis.lineas.length));
+    expect(
+      find.byIcon(Icons.call, skipOffstage: false),
+      findsNWidgets(guion.crisis.lineas.length),
+    );
   });
 
-  testWidgets('elegir el formulario cierra la página con ese resultado', (tester) async {
+  testWidgets('elegir el formulario cierra la página con ese resultado', (
+    tester,
+  ) async {
     await abrir(tester, modo: ModoConversacion.formulario);
     await tester.pump(const Duration(milliseconds: 400));
     expect(resultado, ResultadoConversacion.formulario);
@@ -125,17 +144,30 @@ void main() {
     await abrir(
       tester,
       modo: ModoConversacion.voz,
-      prepararVoz: () async => (null, 'Sin permiso de micrófono: seguimos escribiendo.'),
+      prepararVoz: () async =>
+          (null, 'Sin permiso de micrófono: seguimos escribiendo.'),
     );
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Sin permiso de micrófono: seguimos escribiendo.'), findsOneWidget);
+    expect(
+      find.text('Sin permiso de micrófono: seguimos escribiendo.'),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(seconds: 5));
-    expect(tester.widget<TextField>(find.byKey(const ValueKey('entrada'))).enabled, isTrue);
+    expect(
+      tester.widget<TextField>(find.byKey(const ValueKey('entrada'))).enabled,
+      isTrue,
+    );
   });
 
-  testWidgets('por voz: muestra "Te escucho" y avanza con lo que oye', (tester) async {
+  testWidgets('por voz: muestra "Te escucho" y avanza con lo que oye', (
+    tester,
+  ) async {
     final voz = _VozControlada();
-    await abrir(tester, modo: ModoConversacion.voz, prepararVoz: () async => (voz, null));
+    await abrir(
+      tester,
+      modo: ModoConversacion.voz,
+      prepararVoz: () async => (voz, null),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const ValueKey('escuchando')), findsOneWidget);
 
@@ -149,18 +181,24 @@ void main() {
     final salidas = <ResultadoConversacion>[];
     setUp(salidas.clear);
 
-    Future<void> montar(WidgetTester tester, ModoConversacion? modo, {String? apodo}) async {
-      await tester.pumpWidget(MaterialApp(
-        home: ConversacionPagina(
-          key: UniqueKey(), // cada montaje arranca de cero
-          repositorioGuion: _GuionFijo(guion),
-          elegirModo: (_) async => modo,
-          prepararVoz: () async => (null, null),
-          guardar: (fila) async => guardadas.add(fila),
-          apodo: apodo,
-          alSalir: salidas.add,
+    Future<void> montar(
+      WidgetTester tester,
+      ModoConversacion? modo, {
+      String? apodo,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ConversacionPagina(
+            key: UniqueKey(), // cada montaje arranca de cero
+            repositorioGuion: _GuionFijo(guion),
+            elegirModo: (_) async => modo,
+            prepararVoz: () async => (null, null),
+            guardar: (fila) async => guardadas.add(fila),
+            apodo: apodo,
+            alSalir: salidas.add,
+          ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 400));
     }
 
@@ -170,13 +208,20 @@ void main() {
       expect(subtitulo(tester), startsWith('¡Hola, juli_23! Soy Nimbus.'));
     });
 
-    testWidgets('no acepta (formulario o cerrar la hoja): avisa por alSalir, sin pop', (tester) async {
-      await montar(tester, ModoConversacion.formulario);
-      expect(salidas, [ResultadoConversacion.formulario]);
-      expect(find.byType(ConversacionPagina), findsOneWidget, reason: 'no hizo pop');
+    testWidgets(
+      'no acepta (formulario o cerrar la hoja): avisa por alSalir, sin pop',
+      (tester) async {
+        await montar(tester, ModoConversacion.formulario);
+        expect(salidas, [ResultadoConversacion.formulario]);
+        expect(
+          find.byType(ConversacionPagina),
+          findsOneWidget,
+          reason: 'no hizo pop',
+        );
 
-      await montar(tester, null);
-      expect(salidas.last, ResultadoConversacion.cancelada);
-    });
+        await montar(tester, null);
+        expect(salidas.last, ResultadoConversacion.cancelada);
+      },
+    );
   });
 }

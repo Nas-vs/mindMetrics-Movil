@@ -53,9 +53,12 @@ class FondoMindMetrics extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: IconButton(
                           tooltip: 'Volver',
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                              color: AppColores.texto),
-                          onPressed: alVolver ??
+                          icon: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: AppColores.texto,
+                          ),
+                          onPressed:
+                              alVolver ??
                               () => Navigator.of(context).maybePop(),
                         ),
                       ),
@@ -103,15 +106,15 @@ class IconoCircular extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: tamano,
-        height: tamano,
-        decoration: const BoxDecoration(
-          color: AppColores.primario,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Icon(icono, size: tamano * .55, color: Colors.white),
-      );
+    width: tamano,
+    height: tamano,
+    decoration: const BoxDecoration(
+      color: AppColores.primario,
+      shape: BoxShape.circle,
+    ),
+    alignment: Alignment.center,
+    child: Icon(icono, size: tamano * .55, color: Colors.white),
+  );
 }
 
 /// Título azul de marca (headlineSmall, `grafico2`, peso 800), como los de
@@ -122,11 +125,9 @@ class TituloTarjeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        texto,
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: AppColores.grafico2,
-              fontWeight: FontWeight.w800,
-            ),
-      );
+    texto,
+    textAlign: TextAlign.center,
+    style: Theme.of(context).textTheme.headlineSmall
+        ?.copyWith(color: AppColores.grafico2, fontWeight: FontWeight.w800),
+  );
 }

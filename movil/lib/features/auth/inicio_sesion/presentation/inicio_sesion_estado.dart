@@ -2,11 +2,7 @@ import '../data/inicio_sesion_repositorio.dart';
 
 /// Estado inmutable de la pantalla de inicio de sesión.
 class InicioSesionEstado {
-  const InicioSesionEstado({
-    this.cargando = false,
-    this.resultado,
-    this.error,
-  });
+  const InicioSesionEstado({this.cargando = false, this.resultado, this.error});
 
   /// true mientras se espera la respuesta (CA-3).
   final bool cargando;

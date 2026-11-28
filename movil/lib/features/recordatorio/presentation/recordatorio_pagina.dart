@@ -92,8 +92,8 @@ class _RecordatorioPaginaState extends ConsumerState<RecordatorioPagina> {
                     onPressed: _vm.ocupado
                         ? null
                         : () => _vm.simularRegistro(
-                              () => mostrarBeneficioRecordatorio(context),
-                            ),
+                            () => mostrarBeneficioRecordatorio(context),
+                          ),
                     child: const Text('[Prueba] Simular registro de ánimo'),
                   ),
                 ),

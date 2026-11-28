@@ -25,7 +25,11 @@ class SemanaEmocional extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.calendar_month_outlined, color: AppColors.primaryTeal, size: 32),
+              Icon(
+                Icons.calendar_month_outlined,
+                color: AppColors.primaryTeal,
+                size: 32,
+              ),
               SizedBox(height: 8),
               Text(
                 'Aún no hay registros de ánimo.\nToca + para registrar cómo te sientes.',

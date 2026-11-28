@@ -17,7 +17,8 @@ class RegistroAnimoPagina extends ConsumerStatefulWidget {
   const RegistroAnimoPagina({super.key});
 
   @override
-  ConsumerState<RegistroAnimoPagina> createState() => _RegistroAnimoPaginaState();
+  ConsumerState<RegistroAnimoPagina> createState() =>
+      _RegistroAnimoPaginaState();
 }
 
 class _RegistroAnimoPaginaState extends ConsumerState<RegistroAnimoPagina> {
@@ -45,11 +46,15 @@ class _RegistroAnimoPaginaState extends ConsumerState<RegistroAnimoPagina> {
 
     animoGuardado.value++; // RF-09: la recomendación depende del ánimo
     final mensajero = ScaffoldMessenger.of(context);
-    mensajero.showSnackBar(SnackBar(
-      content: Text(resultado == ResultadoGuardado.sincronizado
-          ? 'Registro guardado'
-          : 'Sin conexión: lo guardamos en el celular y se enviará después'),
-    ));
+    mensajero.showSnackBar(
+      SnackBar(
+        content: Text(
+          resultado == ResultadoGuardado.sincronizado
+              ? 'Registro guardado'
+              : 'Sin conexión: lo guardamos en el celular y se enviará después',
+        ),
+      ),
+    );
 
     // CA-8: la alerta solo existe si el registro llegó al servidor.
     if (resultado == ResultadoGuardado.sincronizado) {
@@ -63,7 +68,9 @@ class _RegistroAnimoPaginaState extends ConsumerState<RegistroAnimoPagina> {
     // RF-22 CA-1: cancela el recordatorio de hoy y, la primera vez, ofrece
     // activarlo.
     if (!mounted) return;
-    await ref.read(recordatorioServicioProvider).despuesDeRegistrarAnimo(
+    await ref
+        .read(recordatorioServicioProvider)
+        .despuesDeRegistrarAnimo(
           preguntarAlUsuario: () => mostrarBeneficioRecordatorio(context),
         );
     if (mounted) Navigator.of(context).maybePop();
@@ -71,8 +78,7 @@ class _RegistroAnimoPaginaState extends ConsumerState<RegistroAnimoPagina> {
 
   Future<void> _mostrarAlerta(AlertaBienestar alerta) {
     final texto = switch (alerta.motivo) {
-      'riesgo_alto' =>
-        'Notamos que estos días han sido difíciles. No tienes que pasarlo solo.',
+      'riesgo_alto' => 'Notamos que estos días han sido difíciles. No tienes que pasarlo solo.',
       'muy_bajo_seguido' =>
         'Llevas dos días sintiéndote muy mal. Hablar con alguien puede ayudar.',
       _ => 'Tus últimos registros han sido bajos. ¿Quieres apoyo?',
@@ -82,7 +88,9 @@ class _RegistroAnimoPaginaState extends ConsumerState<RegistroAnimoPagina> {
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.favorite_outline),
         title: const Text('Estamos contigo'),
-        content: Text('$texto\n\nSi estás en peligro, llama a la línea 106 o al 123.'),
+        content: Text(
+          '$texto\n\nSi estás en peligro, llama a la línea 106 o al 123.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -113,16 +121,16 @@ class _RegistroAnimoPaginaState extends ConsumerState<RegistroAnimoPagina> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          TituloTarjeta(_vm.esEdicion
-                              ? 'Edita cómo te sientes hoy'
-                              : '¿Cómo te sientes hoy?'),
+                          TituloTarjeta(
+                            _vm.esEdicion
+                                ? 'Edita cómo te sientes hoy'
+                                : '¿Cómo te sientes hoy?',
+                          ),
                           const SizedBox(height: 10),
                           Text(
                             'Elige cómo estás con un toque.',
                             textAlign: TextAlign.center,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyLarge
+                            style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(color: AppColores.texto),
                           ),
                           const SizedBox(height: 20),
@@ -205,7 +213,10 @@ class _SelectorNivel extends StatelessWidget {
                     child: AnimatedScale(
                       duration: const Duration(milliseconds: 150),
                       scale: n.valor == seleccionado ? 1.15 : 1,
-                      child: Text(n.emoji, style: const TextStyle(fontSize: 30)),
+                      child: Text(
+                        n.emoji,
+                        style: const TextStyle(fontSize: 30),
+                      ),
                     ),
                   ),
                 ),
@@ -218,9 +229,9 @@ class _SelectorNivel extends StatelessWidget {
           child: Text(
             seleccionado == null ? '' : NivelAnimo.de(seleccionado!).etiqueta,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColores.primario,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: AppColores.primario,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -236,23 +247,25 @@ class _PanelDetalle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget chips(List<OpcionCatalogo> opciones, Set<int> elegidos,
-            ValueChanged<int> alternar) =>
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final o in opciones)
-              FilterChip(
-                label: Text(o.nombre),
-                selected: elegidos.contains(o.id),
-                selectedColor: AppColores.acento,
-                checkmarkColor: AppColores.primario,
-                side: const BorderSide(color: AppColores.borde),
-                onSelected: (_) => alternar(o.id),
-              ),
-          ],
-        );
+    Widget chips(
+      List<OpcionCatalogo> opciones,
+      Set<int> elegidos,
+      ValueChanged<int> alternar,
+    ) => Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      children: [
+        for (final o in opciones)
+          FilterChip(
+            label: Text(o.nombre),
+            selected: elegidos.contains(o.id),
+            selectedColor: AppColores.acento,
+            checkmarkColor: AppColores.primario,
+            side: const BorderSide(color: AppColores.borde),
+            onSelected: (_) => alternar(o.id),
+          ),
+      ],
+    );
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -261,7 +274,11 @@ class _PanelDetalle extends StatelessWidget {
         children: [
           CampoConEtiqueta(
             etiqueta: '¿Qué emociones sentiste?',
-            child: chips(vm.emociones, vm.emocionesElegidas, vm.alternarEmocion),
+            child: chips(
+              vm.emociones,
+              vm.emocionesElegidas,
+              vm.alternarEmocion,
+            ),
           ),
           CampoConEtiqueta(
             etiqueta: '¿Qué influyó?',

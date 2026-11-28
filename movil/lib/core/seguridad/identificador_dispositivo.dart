@@ -15,7 +15,7 @@ import 'package:uuid/uuid.dart';
 /// - la RPC `registrar_dispositivo`, después de verificar el código.
 class IdentificadorDispositivo {
   IdentificadorDispositivo([FlutterSecureStorage? almacen])
-      : _almacen = almacen ?? const FlutterSecureStorage();
+    : _almacen = almacen ?? const FlutterSecureStorage();
 
   static const _clave = 'dispositivo_id';
 

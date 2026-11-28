@@ -52,8 +52,10 @@ void main() {
     });
 
     test('el id de cada día es AAAAMMDD', () {
-      expect(PlanificadorRecordatorio.idParaFecha(DateTime(2026, 11, 9, 20)),
-          20261109);
+      expect(
+        PlanificadorRecordatorio.idParaFecha(DateTime(2026, 11, 9, 20)),
+        20261109,
+      );
     });
   });
 
@@ -61,21 +63,29 @@ void main() {
     test('dos días seguidos no repiten mensaje', () {
       for (var d = 1; d < 30; d++) {
         final hoy = MensajesRecordatorio.paraFecha(DateTime(2026, 11, d));
-        final manana = MensajesRecordatorio.paraFecha(DateTime(2026, 11, d + 1));
+        final manana = MensajesRecordatorio.paraFecha(
+          DateTime(2026, 11, d + 1),
+        );
         expect(hoy, isNot(manana));
       }
     });
 
     test('el mismo día siempre da el mismo mensaje, sin importar la hora', () {
-      expect(MensajesRecordatorio.paraFecha(DateTime(2026, 11, 9, 8)),
-          MensajesRecordatorio.paraFecha(DateTime(2026, 11, 9, 22)));
+      expect(
+        MensajesRecordatorio.paraFecha(DateTime(2026, 11, 9, 8)),
+        MensajesRecordatorio.paraFecha(DateTime(2026, 11, 9, 22)),
+      );
     });
   });
 
   test('horaTexto muestra la hora en formato de 12 horas', () {
-    expect(const PreferenciasRecordatorio(hora: 20, minuto: 5).horaTexto,
-        '8:05 p. m.');
-    expect(const PreferenciasRecordatorio(hora: 0, minuto: 0).horaTexto,
-        '12:00 a. m.');
+    expect(
+      const PreferenciasRecordatorio(hora: 20, minuto: 5).horaTexto,
+      '8:05 p. m.',
+    );
+    expect(
+      const PreferenciasRecordatorio(hora: 0, minuto: 0).horaTexto,
+      '12:00 a. m.',
+    );
   });
 }

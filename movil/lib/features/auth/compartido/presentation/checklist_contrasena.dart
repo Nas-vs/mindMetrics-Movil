@@ -20,8 +20,9 @@ class ChecklistContrasena extends StatelessWidget {
       builder: (context, valor, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final regla
-              in ValidadoresRegistro.reglasContrasena(valor.text).entries)
+          for (final regla in ValidadoresRegistro.reglasContrasena(
+            valor.text,
+          ).entries)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
@@ -42,8 +43,9 @@ class ChecklistContrasena extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         color: AppColores.texto,
-                        fontWeight:
-                            regla.value ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: regla.value
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ),

@@ -53,12 +53,19 @@ void main() {
   group('redirigirPorSesion · RF-01', () {
     test('primera vez y sin sesión → /bienvenida', () {
       expect(
-        redirigirPorSesion(Rutas.login, haySesion: false, bienvenidaPendiente: true),
+        redirigirPorSesion(
+          Rutas.login,
+          haySesion: false,
+          bienvenidaPendiente: true,
+        ),
         Rutas.bienvenida,
       );
       expect(
-        redirigirPorSesion(Rutas.bienvenida,
-            haySesion: false, bienvenidaPendiente: true),
+        redirigirPorSesion(
+          Rutas.bienvenida,
+          haySesion: false,
+          bienvenidaPendiente: true,
+        ),
         isNull,
       );
     });
@@ -70,14 +77,20 @@ void main() {
 
     test('con sesión no se muestra la bienvenida', () {
       expect(
-        redirigirPorSesion(Rutas.inicio, haySesion: true, bienvenidaPendiente: true),
+        redirigirPorSesion(
+          Rutas.inicio,
+          haySesion: true,
+          bienvenidaPendiente: true,
+        ),
         isNull,
       );
     });
   });
 
   group('BienvenidaPagina', () {
-    testWidgets('muestra las 3 pantallas con sus textos (CA-1)', (tester) async {
+    testWidgets('muestra las 3 pantallas con sus textos (CA-1)', (
+      tester,
+    ) async {
       await montarPagina(tester);
       expect(find.text('Registra cómo te sientes cada día'), findsOneWidget);
 
@@ -87,10 +100,15 @@ void main() {
 
       await tester.tap(find.text('Siguiente'));
       await tester.pumpAndSettle();
-      expect(find.text('Esta app no reemplaza la atención profesional'), findsOneWidget);
+      expect(
+        find.text('Esta app no reemplaza la atención profesional'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('"Saltar" en las pantallas 1 y 2, no en la 3 (CA-2)', (tester) async {
+    testWidgets('"Saltar" en las pantallas 1 y 2, no en la 3 (CA-2)', (
+      tester,
+    ) async {
       await montarPagina(tester);
       expect(find.text('Saltar'), findsOneWidget);
 
@@ -116,14 +134,16 @@ void main() {
       tester.view.physicalSize = const Size(1236, 2745);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(0.5)),
-          child: child!,
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(0.5)),
+            child: child!,
+          ),
+          home: BienvenidaPagina(onTerminar: () => terminados++),
         ),
-        home: BienvenidaPagina(onTerminar: () => terminados++),
-      ));
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Siguiente'));
@@ -134,19 +154,23 @@ void main() {
       expect(terminados, 1);
     });
 
-    testWidgets('"Saltar" también termina la bienvenida (CA-2)', (tester) async {
+    testWidgets('"Saltar" también termina la bienvenida (CA-2)', (
+      tester,
+    ) async {
       var terminados = 0;
       tester.view.physicalSize = const Size(1236, 2745);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(0.5)),
-          child: child!,
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(0.5)),
+            child: child!,
+          ),
+          home: BienvenidaPagina(onTerminar: () => terminados++),
         ),
-        home: BienvenidaPagina(onTerminar: () => terminados++),
-      ));
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Saltar'));

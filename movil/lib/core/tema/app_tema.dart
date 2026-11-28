@@ -83,14 +83,23 @@ abstract final class AppTema {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColores.atenuado,
-        hintStyle: const TextStyle(color: AppColores.sobreAtenuado, fontSize: 14),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        hintStyle: const TextStyle(
+          color: AppColores.sobreAtenuado,
+          fontSize: 14,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         border: borde(Colors.transparent),
         enabledBorder: borde(Colors.transparent),
         focusedBorder: borde(AppColores.primario, 1.5),
         errorBorder: borde(AppColores.destructivo),
         focusedErrorBorder: borde(AppColores.destructivo, 1.5),
-        errorStyle: const TextStyle(color: AppColores.destructivo, fontSize: 12),
+        errorStyle: const TextStyle(
+          color: AppColores.destructivo,
+          fontSize: 12,
+        ),
         errorMaxLines: 2,
         suffixIconColor: AppColores.sobreAtenuado,
       ),

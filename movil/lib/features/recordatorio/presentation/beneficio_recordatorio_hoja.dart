@@ -15,8 +15,11 @@ Future<bool> mostrarBeneficioRecordatorio(BuildContext context) async {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(Icons.notifications_active_outlined,
-                  size: 48, color: tema.colorScheme.primary),
+              Icon(
+                Icons.notifications_active_outlined,
+                size: 48,
+                color: tema.colorScheme.primary,
+              ),
               const SizedBox(height: 16),
               Text(
                 '¡Listo, tu primer registro!',

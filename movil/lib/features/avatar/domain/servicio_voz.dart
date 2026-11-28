@@ -21,7 +21,10 @@ abstract interface class ServicioVoz {
 /// Voz de desarrollo: "habla" esperando un tiempo proporcional al texto
 /// (para ver la boca del avatar moverse) y no escucha: se responde escribiendo.
 class VozSoloTexto implements ServicioVoz {
-  VozSoloTexto({this.msPorPalabra = 90, this.maximo = const Duration(seconds: 4)});
+  VozSoloTexto({
+    this.msPorPalabra = 90,
+    this.maximo = const Duration(seconds: 4),
+  });
 
   final int msPorPalabra;
   final Duration maximo;

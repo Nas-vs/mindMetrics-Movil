@@ -38,8 +38,8 @@ class VozDispositivo implements ServicioVoz {
     FlutterTts? tts,
     this.escuchaMaxima = const Duration(seconds: 20),
     this.silencioFinal = const Duration(seconds: 3),
-  })  : _stt = stt ?? SpeechToText(),
-        _tts = tts ?? FlutterTts();
+  }) : _stt = stt ?? SpeechToText(),
+       _tts = tts ?? FlutterTts();
 
   final SpeechToText _stt;
   final FlutterTts _tts;
@@ -63,16 +63,25 @@ class VozDispositivo implements ServicioVoz {
       onError: (SpeechRecognitionError e) => _escucha?.alError(e.errorMsg),
     );
     if (!ok) {
-      return await _stt.hasPermission ? DisponibilidadVoz.sinReconocedor : DisponibilidadVoz.sinPermiso;
+      return await _stt.hasPermission
+          ? DisponibilidadVoz.sinReconocedor
+          : DisponibilidadVoz.sinPermiso;
     }
 
     final locales = await _stt.locales();
     final sistema = await _stt.systemLocale();
-    _idiomaEscucha = elegirIdioma(locales.map((l) => l.localeId), delSistema: sistema?.localeId);
+    _idiomaEscucha = elegirIdioma(
+      locales.map((l) => l.localeId),
+      delSistema: sistema?.localeId,
+    );
 
-    final idiomasTts = ((await _tts.getLanguages) as List?)?.map((e) => '$e') ?? const <String>[];
+    final idiomasTts =
+        ((await _tts.getLanguages) as List?)?.map((e) => '$e') ??
+        const <String>[];
     final idiomaTts = elegirIdioma(idiomasTts);
-    if (_idiomaEscucha == null || idiomaTts == null) return DisponibilidadVoz.sinEspanol;
+    if (_idiomaEscucha == null || idiomaTts == null) {
+      return DisponibilidadVoz.sinEspanol;
+    }
 
     await _tts.setLanguage(idiomaTts);
     await _tts.setSpeechRate(0.5);
@@ -81,11 +90,14 @@ class VozDispositivo implements ServicioVoz {
     if (!kIsWeb && Platform.isIOS) {
       // Hablar y escuchar en la misma sesión de audio, por el altavoz.
       await _tts.setSharedInstance(true);
-      await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playAndRecord, [
-        IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
-        IosTextToSpeechAudioCategoryOptions.allowBluetooth,
-        IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
-      ]);
+      await _tts.setIosAudioCategory(
+        IosTextToSpeechAudioCategory.playAndRecord,
+        [
+          IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
+          IosTextToSpeechAudioCategoryOptions.allowBluetooth,
+          IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
+        ],
+      );
     }
     return DisponibilidadVoz.lista;
   }

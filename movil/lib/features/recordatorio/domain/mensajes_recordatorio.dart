@@ -19,7 +19,8 @@ abstract final class MensajesRecordatorio {
   /// Mensaje para una fecha concreta.
   static String paraFecha(DateTime fecha) {
     final dia = DateTime.utc(fecha.year, fecha.month, fecha.day);
-    final diasDesdeEpoca = dia.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+    final diasDesdeEpoca =
+        dia.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
     return textos[diasDesdeEpoca % textos.length];
   }
 }

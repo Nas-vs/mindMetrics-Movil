@@ -7,9 +7,9 @@ import 'avatar_demo_pagina.dart';
 ///
 ///   flutter run -t lib/features/avatar/demo/avatar_demo_main.dart
 void main() => runApp(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTema.claro(),
-        home: const AvatarDemoPagina(),
-      ),
-    );
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTema.claro(),
+    home: const AvatarDemoPagina(),
+  ),
+);

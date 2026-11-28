@@ -24,12 +24,14 @@ class _ConversacionDemoPaginaState extends State<ConversacionDemoPagina> {
 
   Future<void> _abrir() async {
     setState(() => _fila = null);
-    final r = await Navigator.of(context).push<ResultadoConversacion>(MaterialPageRoute(
-      builder: (_) => ConversacionPagina(
-        personaje: _personaje,
-        guardar: (fila) async => setState(() => _fila = fila),
+    final r = await Navigator.of(context).push<ResultadoConversacion>(
+      MaterialPageRoute(
+        builder: (_) => ConversacionPagina(
+          personaje: _personaje,
+          guardar: (fila) async => setState(() => _fila = fila),
+        ),
       ),
-    ));
+    );
     if (mounted) setState(() => _resultado = r?.name ?? 'cancelada');
   }
 
@@ -42,17 +44,22 @@ class _ConversacionDemoPaginaState extends State<ConversacionDemoPagina> {
         children: [
           SegmentedButton<PersonajeAvatar>(
             segments: [
-              for (final p in PersonajesAvatar.todos) ButtonSegment(value: p, label: Text(p.nombre)),
+              for (final p in PersonajesAvatar.todos)
+                ButtonSegment(value: p, label: Text(p.nombre)),
             ],
             selected: {_personaje},
             onSelectionChanged: (s) => setState(() => _personaje = s.first),
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _abrir, child: const Text('Empezar conversación')),
-          if (_resultado != null) Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Text('Resultado: $_resultado'),
+          FilledButton(
+            onPressed: _abrir,
+            child: const Text('Empezar conversación'),
           ),
+          if (_resultado != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text('Resultado: $_resultado'),
+            ),
           if (_fila != null)
             Card(
               child: Padding(

@@ -14,7 +14,16 @@ import '../../features/animo/presentation/registro_animo_pagina.dart';
 import '../../features/avatar/presentation/conversacion_pagina.dart';
 import '../../features/bienvenida/data/estado_bienvenida.dart';
 import '../../features/bienvenida/presentation/bienvenida_pagina.dart';
+import '../../features/actividades/presentation/actividades_pagina.dart';
 import '../../features/calendario/calendario_emocional.dart';
+import '../../features/citas/presentation/citas_pagina.dart';
+import '../../features/cuenta/presentation/cambiar_contrasena_pagina.dart';
+import '../../features/cuenta/presentation/eliminar_cuenta_pagina.dart';
+import '../../features/cuestionarios/domain/encuesta_diaria.dart';
+import '../../features/cuestionarios/presentation/cuestionarios_pagina.dart';
+import '../../features/cuestionarios/presentation/encuesta_diaria_pagina.dart';
+import '../../features/cuestionarios/presentation/formulario_inicial_pagina.dart';
+import '../../features/habitos/presentation/habitos_pagina.dart';
 import '../../features/onboarding/games/presentation/viewmodels/games_viewmodel.dart';
 import '../../features/onboarding/games/presentation/views/games_view.dart';
 import '../../features/onboarding/home/presentation/viewmodels/home_viewmodel.dart';
@@ -54,8 +63,12 @@ GoRouter crearRouter({
   return GoRouter(
     navigatorKey: navegadorRaiz,
     initialLocation: rutaInicial,
-    refreshListenable:
-        Listenable.merge([refrescar, recuperacion, evaluacionInicial, bienvenida]),
+    refreshListenable: Listenable.merge([
+      refrescar,
+      recuperacion,
+      evaluacionInicial,
+      bienvenida,
+    ]),
     redirect: (_, estado) => redirigirPorSesion(
       estado.matchedLocation,
       haySesion: haySesion(),
@@ -203,18 +216,90 @@ GoRouter crearRouter({
         path: Rutas.avatar,
         parentNavigatorKey: navegadorRaiz,
         builder: (context, _) => ConversacionPagina(
+          preguntarPersonaje: true, // Nimbus o Plip
           apodo: apodo?.call(),
           alSalir: (resultado) {
-            if (resultado == ResultadoConversacion.guardada) {
-              evaluacionInicial?.marcarCompleta();
-            } else {
-              // Formulario o cancelar: por ahora al Inicio (el formulario
-              // clásico aún no existe).
-              evaluacionInicial?.omitirPorAhora();
+            switch (resultado) {
+              case ResultadoConversacion.guardada:
+                // Fase 6: al terminar se muestra el resultado.
+                evaluacionInicial?.marcarCompleta();
+                context.go(Rutas.cuestionarios);
+              case ResultadoConversacion.formulario:
+                // Fase 6: prefiere el formulario clásico (sigue pendiente).
+                context.go(Rutas.formularioInicial);
+              case ResultadoConversacion.cancelada:
+                evaluacionInicial?.omitirPorAhora();
+                context.go(Rutas.inicio);
             }
-            context.go(Rutas.inicio);
           },
         ),
+      ),
+      GoRoute(
+        // RF-20 / fase 6: evaluación inicial con el formulario clásico.
+        path: Rutas.formularioInicial,
+        parentNavigatorKey: navegadorRaiz,
+        builder: (context, _) => FormularioInicialPagina(
+          alGuardar: () {
+            evaluacionInicial?.marcarCompleta();
+            context.go(Rutas.cuestionarios);
+          },
+          alSalir: () {
+            if (evaluacionInicial?.pendiente ?? false) {
+              evaluacionInicial?.omitirPorAhora();
+            }
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(Rutas.inicio);
+            }
+          },
+        ),
+      ),
+      GoRoute(
+        // RF-20 + fase 6: resultado, evaluación inicial y encuesta diaria.
+        path: Rutas.cuestionarios,
+        parentNavigatorKey: navegadorRaiz,
+        builder: (_, _) => const CuestionariosPagina(),
+      ),
+      GoRoute(
+        // RF-20: encuesta diaria. `extra` = la de hoy si se va a editar.
+        path: Rutas.encuestaDiaria,
+        parentNavigatorKey: navegadorRaiz,
+        builder: (_, estado) => EncuestaDiariaPagina(
+          existente: estado.extra is EncuestaDiaria
+              ? estado.extra! as EncuestaDiaria
+              : null,
+        ),
+      ),
+      GoRoute(
+        // RF-12: actividades.
+        path: Rutas.actividades,
+        parentNavigatorKey: navegadorRaiz,
+        builder: (_, _) => const ActividadesPagina(),
+      ),
+      GoRoute(
+        // RF-13: hábitos del día.
+        path: Rutas.habitos,
+        parentNavigatorKey: navegadorRaiz,
+        builder: (_, _) => const HabitosPagina(),
+      ),
+      GoRoute(
+        // RF-21: citas con psicólogo.
+        path: Rutas.citas,
+        parentNavigatorKey: navegadorRaiz,
+        builder: (_, _) => const CitasPagina(),
+      ),
+      GoRoute(
+        // RF-24: cambiar contraseña.
+        path: Rutas.cambiarContrasena,
+        parentNavigatorKey: navegadorRaiz,
+        builder: (_, _) => const CambiarContrasenaPagina(),
+      ),
+      GoRoute(
+        // RF-25: eliminar cuenta.
+        path: Rutas.eliminarCuenta,
+        parentNavigatorKey: navegadorRaiz,
+        builder: (_, _) => const EliminarCuentaPagina(),
       ),
     ],
   );
@@ -233,7 +318,8 @@ GoRouter crearRouter({
 ///   públicas no se redirigen, para no interrumpir el flujo de registro y
 ///   verificación.
 /// - Con sesión y la encuesta inicial pendiente, /login y las rutas privadas
-///   llevan a /avatar (la mascota hace la encuesta inicial).
+///   llevan a /avatar (la mascota hace la encuesta inicial). El formulario
+///   clásico (/formulario-inicial) es la alternativa y también se permite.
 String? redirigirPorSesion(
   String ubicacion, {
   required bool haySesion,
@@ -258,7 +344,11 @@ String? redirigirPorSesion(
   if (haySesion) {
     final destino = encuestaInicialPendiente ? Rutas.avatar : Rutas.inicio;
     if (ubicacion == Rutas.login) return destino;
-    if (!encuestaInicialPendiente || ubicacion == Rutas.avatar) return null;
+    if (!encuestaInicialPendiente ||
+        ubicacion == Rutas.avatar ||
+        ubicacion == Rutas.formularioInicial) {
+      return null;
+    }
     return Rutas.publicas.contains(ubicacion) ? null : Rutas.avatar;
   }
   if (Rutas.publicas.contains(ubicacion)) return null;

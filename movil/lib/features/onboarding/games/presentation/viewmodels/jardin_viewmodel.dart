@@ -51,6 +51,17 @@ class JardinViewModel extends ChangeNotifier {
     _cargando = true;
     notifyListeners();
 
+    // Primero el servidor (RF-16 back); si no responde, la copia local.
+    final servidor = await _repositorio.estadoServidor();
+    if (servidor != null) {
+      _aplicar(servidor);
+      _mostrarMensajeEsperando =
+          servidor.planta != null && servidor.estabaAusente;
+      _cargando = false;
+      notifyListeners();
+      return;
+    }
+
     _planta = await _repositorio.obtenerPlanta();
 
     if (_planta != null && _repositorio.estabaAusente(_planta)) {
@@ -68,6 +79,15 @@ class JardinViewModel extends ChangeNotifier {
 
   /// CA-1: Adopta la primera planta del usuario con su nombre.
   Future<void> adoptarPlanta(TipoPlanta tipo, String nombre) async {
+    final nombreFinal = nombre.trim().isEmpty ? tipo.nombre : nombre.trim();
+    final servidor = await _repositorio.adoptarEnServidor(tipo, nombreFinal);
+    if (servidor != null && servidor.planta != null) {
+      _aplicar(servidor);
+      await _repositorio.guardarPlanta(servidor.planta!);
+      notifyListeners();
+      return;
+    }
+
     final nuevaPlanta = Planta(
       id: UniqueKey().toString(),
       nombre: nombre.trim().isEmpty ? tipo.nombre : nombre.trim(),
@@ -95,15 +115,25 @@ class JardinViewModel extends ChangeNotifier {
     // Tiempo para la animación de las gotas cayendo
     await Future<void>.delayed(const Duration(milliseconds: 1200));
 
-    final plantaActualizada = _planta!.regar();
-    _planta = plantaActualizada;
-    _gotasDisponibles--;
-
-    await _repositorio.guardarPlanta(plantaActualizada);
+    final servidor = await _repositorio.regarEnServidor();
+    if (servidor != null) {
+      _aplicar(servidor);
+    } else {
+      final plantaActualizada = _planta!.regar();
+      _planta = plantaActualizada;
+      _gotasDisponibles--;
+      await _repositorio.guardarPlanta(plantaActualizada);
+    }
 
     _regando = false;
     notifyListeners();
     return true;
+  }
+
+  void _aplicar(EstadoJardin e) {
+    _planta = e.planta;
+    _gotasDisponibles = e.gotasDisponibles;
+    _diasRacha = e.racha;
   }
 
   /// CA-6: Al tocar la planta, muestra un mensaje aleatorio de bienestar.

@@ -21,20 +21,27 @@ class Recomendacion {
   final String? textoAccion;
 
   factory Recomendacion.desdeJson(Map<String, dynamic> j) => Recomendacion(
-        titulo: j['titulo'] as String,
-        descripcion: j['descripcion'] as String,
-        accion: j['accion'] as String?,
-        textoAccion: j['texto_accion'] as String?,
-      );
+    titulo: j['titulo'] as String,
+    descripcion: j['descripcion'] as String,
+    accion: j['accion'] as String?,
+    textoAccion: j['texto_accion'] as String?,
+  );
 
   /// A dónde lleva el botón. null = la pantalla aún no existe (se oculta).
   String? get ruta => switch (accion) {
-        'respiracion' || 'tension' || 'memoria_emociones' || 'jardin' || 'juegos' =>
-          Rutas.juegos,
-        'calendario' || 'actividades' || 'habitos' => Rutas.calendario,
-        'encuesta' => Rutas.encuesta,
-        _ => null, // 'cita' hasta que exista RF-21
-      };
+    'respiracion' ||
+    'tension' ||
+    'memoria_emociones' ||
+    'jardin' ||
+    'juegos' => Rutas.juegos,
+    'calendario' => Rutas.calendario,
+    'actividades' => Rutas.actividades, // RF-12
+    'habitos' => Rutas.habitos, // RF-13
+    'encuesta' => Rutas.encuesta,
+    'cita' => Rutas.citas, // RF-21
+    'cuestionario' || 'evaluacion' => Rutas.cuestionarios, // RF-20
+    _ => null,
+  };
 }
 
 abstract class RecomendacionRepositorio {
@@ -47,9 +54,13 @@ class RecomendacionSupabase implements RecomendacionRepositorio {
 
   @override
   Future<Recomendacion?> delDia(DateTime ahora) async {
-    final r = await _db.rpc('recomendacion_del_dia',
-        params: {'p_fecha': fechaLocal(ahora)});
-    return r == null ? null : Recomendacion.desdeJson(r as Map<String, dynamic>);
+    final r = await _db.rpc(
+      'recomendacion_del_dia',
+      params: {'p_fecha': fechaLocal(ahora)},
+    );
+    return r == null
+        ? null
+        : Recomendacion.desdeJson(r as Map<String, dynamic>);
   }
 }
 
@@ -64,10 +75,12 @@ class RecomendacionDiaTarjeta extends ConsumerStatefulWidget {
   final Listenable? recargar;
 
   @override
-  ConsumerState<RecomendacionDiaTarjeta> createState() => _RecomendacionDiaTarjetaState();
+  ConsumerState<RecomendacionDiaTarjeta> createState() =>
+      _RecomendacionDiaTarjetaState();
 }
 
-class _RecomendacionDiaTarjetaState extends ConsumerState<RecomendacionDiaTarjeta> {
+class _RecomendacionDiaTarjetaState
+    extends ConsumerState<RecomendacionDiaTarjeta> {
   late Future<Recomendacion?> _futuro = _cargar();
 
   // async: si el provider falla (p. ej. Supabase sin inicializar en
@@ -75,7 +88,13 @@ class _RecomendacionDiaTarjetaState extends ConsumerState<RecomendacionDiaTarjet
   Future<Recomendacion?> _cargar() async =>
       ref.read(recomendacionRepositorioProvider).delDia(DateTime.now());
 
-  void _refrescar() => setState(() => _futuro = _cargar());
+  void _refrescar() {
+    final futuro =
+        _cargar(); // fuera de setState: el callback no puede devolver un Future
+    setState(() {
+      _futuro = futuro;
+    });
+  }
 
   @override
   void initState() {
@@ -109,7 +128,9 @@ class _RecomendacionDiaTarjetaState extends ConsumerState<RecomendacionDiaTarjet
             height: 96,
             decoration: _caja,
             alignment: Alignment.center,
-            child: const CircularProgressIndicator(color: AppColors.primaryTeal),
+            child: const CircularProgressIndicator(
+              color: AppColors.primaryTeal,
+            ),
           );
         }
         final r = snap.data;
@@ -137,8 +158,10 @@ class _RecomendacionDiaTarjetaState extends ConsumerState<RecomendacionDiaTarjet
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.lightbulb_outline_rounded,
-                      color: AppColors.accentOrange),
+                  const Icon(
+                    Icons.lightbulb_outline_rounded,
+                    color: AppColors.accentOrange,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -155,7 +178,10 @@ class _RecomendacionDiaTarjetaState extends ConsumerState<RecomendacionDiaTarjet
               const SizedBox(height: 6),
               Text(
                 r.descripcion,
-                style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textMuted,
+                ),
               ),
               if (ruta != null && r.textoAccion != null) ...[
                 const SizedBox(height: 12),

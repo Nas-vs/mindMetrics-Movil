@@ -25,8 +25,8 @@ class HomeRepositorySupabase implements HomeRepository {
     this._cliente,
     String? Function()? obtenerNickname,
     DateTime Function()? ahora,
-  })  : _obtenerNickname = obtenerNickname ?? _leerNicknameDeSesion,
-        _ahora = ahora ?? DateTime.now;
+  }) : _obtenerNickname = obtenerNickname ?? _leerNicknameDeSesion,
+       _ahora = ahora ?? DateTime.now;
 
   final SupabaseClient? _cliente;
   final String? Function() _obtenerNickname;
@@ -37,8 +37,11 @@ class HomeRepositorySupabase implements HomeRepository {
 
   static String? _leerNicknameDeSesion() {
     try {
-      final nickname = Supabase.instance.client.auth.currentUser?.appMetadata['nickname'];
-      if (nickname is String && nickname.trim().isNotEmpty) return nickname.trim();
+      final nickname =
+          Supabase.instance.client.auth.currentUser?.appMetadata['nickname'];
+      if (nickname is String && nickname.trim().isNotEmpty) {
+        return nickname.trim();
+      }
     } catch (_) {
       // Supabase sin inicializar (pruebas de widgets).
     }
@@ -61,7 +64,10 @@ class HomeRepositorySupabase implements HomeRepository {
     final db = _db;
     if (db == null) return HomeSummaryModel(username: username);
 
-    final (niveles, evaluacion) = await (_niveles(db, hoy), _evaluacion(db)).wait;
+    final (niveles, evaluacion) = await (
+      _niveles(db, hoy),
+      _evaluacion(db),
+    ).wait;
 
     return HomeSummaryModel(
       username: username,
@@ -83,7 +89,8 @@ class HomeRepositorySupabase implements HomeRepository {
           .lte('fecha', fechaLocal(hoy))
           .order('fecha', ascending: false);
       return {
-        for (final f in filas) f['fecha'] as String: (f['nivel'] as num).toInt(),
+        for (final f in filas)
+          f['fecha'] as String: (f['nivel'] as num).toInt(),
       };
     } catch (_) {
       return {};

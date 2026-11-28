@@ -4,12 +4,28 @@
 // con la coma decimal convertida a punto ("6,5" → "6.5").
 
 const _tildes = {
-  'á': 'a', 'à': 'a', 'ä': 'a', 'â': 'a',
-  'é': 'e', 'è': 'e', 'ë': 'e', 'ê': 'e',
-  'í': 'i', 'ì': 'i', 'ï': 'i', 'î': 'i',
-  'ó': 'o', 'ò': 'o', 'ö': 'o', 'ô': 'o',
-  'ú': 'u', 'ù': 'u', 'ü': 'u', 'û': 'u',
-  'ñ': 'n', 'ç': 'c',
+  'á': 'a',
+  'à': 'a',
+  'ä': 'a',
+  'â': 'a',
+  'é': 'e',
+  'è': 'e',
+  'ë': 'e',
+  'ê': 'e',
+  'í': 'i',
+  'ì': 'i',
+  'ï': 'i',
+  'î': 'i',
+  'ó': 'o',
+  'ò': 'o',
+  'ö': 'o',
+  'ô': 'o',
+  'ú': 'u',
+  'ù': 'u',
+  'ü': 'u',
+  'û': 'u',
+  'ñ': 'n',
+  'ç': 'c',
 };
 
 final _comaDecimal = RegExp(r'(\d),(\d)');
@@ -48,25 +64,61 @@ List<String> palabras(String texto) =>
 // ---------------------------------------------------------------- números
 
 const _unidades = {
-  'cero': 0, 'un': 1, 'uno': 1, 'una': 1, 'dos': 2, 'tres': 3, 'cuatro': 4,
-  'cinco': 5, 'seis': 6, 'siete': 7, 'ocho': 8, 'nueve': 9,
+  'cero': 0,
+  'un': 1,
+  'uno': 1,
+  'una': 1,
+  'dos': 2,
+  'tres': 3,
+  'cuatro': 4,
+  'cinco': 5,
+  'seis': 6,
+  'siete': 7,
+  'ocho': 8,
+  'nueve': 9,
 };
 const _especiales = {
-  'diez': 10, 'once': 11, 'doce': 12, 'trece': 13, 'catorce': 14,
-  'quince': 15, 'dieciseis': 16, 'diecisiete': 17, 'dieciocho': 18,
-  'diecinueve': 19, 'veinte': 20, 'veintiun': 21, 'veintiuno': 21,
-  'veintiuna': 21, 'veintidos': 22, 'veintitres': 23, 'veinticuatro': 24,
-  'veinticinco': 25, 'veintiseis': 26, 'veintisiete': 27, 'veintiocho': 28,
+  'diez': 10,
+  'once': 11,
+  'doce': 12,
+  'trece': 13,
+  'catorce': 14,
+  'quince': 15,
+  'dieciseis': 16,
+  'diecisiete': 17,
+  'dieciocho': 18,
+  'diecinueve': 19,
+  'veinte': 20,
+  'veintiun': 21,
+  'veintiuno': 21,
+  'veintiuna': 21,
+  'veintidos': 22,
+  'veintitres': 23,
+  'veinticuatro': 24,
+  'veinticinco': 25,
+  'veintiseis': 26,
+  'veintisiete': 27,
+  'veintiocho': 28,
   'veintinueve': 29,
 };
 const _decenas = {
-  'treinta': 30, 'cuarenta': 40, 'cincuenta': 50, 'sesenta': 60,
-  'setenta': 70, 'ochenta': 80, 'noventa': 90,
+  'treinta': 30,
+  'cuarenta': 40,
+  'cincuenta': 50,
+  'sesenta': 60,
+  'setenta': 70,
+  'ochenta': 80,
+  'noventa': 90,
 };
 
 /// Un número encontrado en el texto, con su tramo en palabras [inicio, fin).
 class NumeroEnTexto {
-  const NumeroEnTexto(this.valor, this.inicio, this.fin, {required this.dePalabras});
+  const NumeroEnTexto(
+    this.valor,
+    this.inicio,
+    this.fin, {
+    required this.dePalabras,
+  });
   final double valor;
   final int inicio;
   final int fin;
@@ -91,14 +143,19 @@ bool _esNumero(String w) =>
     final j = i + 1;
     if (w == 'ciento' && j < p.length) {
       final resto = _numeroEn(p, j);
-      if (resto != null && resto.$1 < 100) return (100.0 + resto.$1, resto.$2, true);
+      if (resto != null && resto.$1 < 100) {
+        return (100.0 + resto.$1, resto.$2, true);
+      }
     }
     return (100.0, j, true);
   }
   final decena = _decenas[w];
   if (decena != null) {
     final j = i + 1;
-    if (j + 1 < p.length && p[j] == 'y' && _unidades.containsKey(p[j + 1]) && p[j + 1] != 'cero') {
+    if (j + 1 < p.length &&
+        p[j] == 'y' &&
+        _unidades.containsKey(p[j + 1]) &&
+        p[j + 1] != 'cero') {
       return (decena.toDouble() + _unidades[p[j + 1]]!.toDouble(), j + 2, true);
     }
     return (decena.toDouble(), j, true);
@@ -108,7 +165,9 @@ bool _esNumero(String w) =>
   final unidad = _unidades[w];
   if (unidad != null) {
     // "un ocho", "una seis": el artículo no es un número
-    if ((w == 'un' || w == 'una') && i + 1 < p.length && _esNumero(p[i + 1])) return null;
+    if ((w == 'un' || w == 'una') && i + 1 < p.length && _esNumero(p[i + 1])) {
+      return null;
+    }
     return (unidad.toDouble(), i + 1, true);
   }
   return null;
@@ -121,12 +180,18 @@ List<NumeroEnTexto> numeros(String texto) {
   final out = <NumeroEnTexto>[];
   var i = 0;
   while (i < p.length) {
-    if (p[i] == 'media' && i + 1 < p.length && p[i + 1].startsWith('hora') && !(i > 0 && p[i - 1] == 'y')) {
+    if (p[i] == 'media' &&
+        i + 1 < p.length &&
+        p[i + 1].startsWith('hora') &&
+        !(i > 0 && p[i - 1] == 'y')) {
       out.add(NumeroEnTexto(0.5, i, i + 2, dePalabras: true));
       i += 2;
       continue;
     }
-    if (p[i] == 'hora' && i + 2 < p.length && p[i + 1] == 'y' && p[i + 2] == 'media' &&
+    if (p[i] == 'hora' &&
+        i + 2 < p.length &&
+        p[i + 1] == 'y' &&
+        p[i + 2] == 'media' &&
         !out.any((n) => n.inicio <= i - 1 && i - 1 < n.fin)) {
       out.add(NumeroEnTexto(1.5, i, i + 3, dePalabras: true));
       i += 3;
@@ -139,7 +204,9 @@ List<NumeroEnTexto> numeros(String texto) {
     }
     var (valor, j, dePalabras) = r;
     final k = (j < p.length && p[j].startsWith('hora')) ? j + 1 : j;
-    if (k + 1 < p.length && p[k] == 'y' && (p[k + 1] == 'media' || p[k + 1] == 'medio')) {
+    if (k + 1 < p.length &&
+        p[k] == 'y' &&
+        (p[k + 1] == 'media' || p[k + 1] == 'medio')) {
       valor += 0.5;
       j = k + 2;
     } else if (k + 1 < p.length && p[k] == 'y' && p[k + 1] == 'cuarto') {

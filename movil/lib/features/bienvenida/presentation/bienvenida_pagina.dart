@@ -56,9 +56,9 @@ class _BienvenidaPaginaState extends State<BienvenidaPagina> {
   bool get _esUltima => _actual == _diapositivas.length - 1;
 
   void _siguiente() => _paginas.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
+    duration: const Duration(milliseconds: 300),
+    curve: Curves.easeOut,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -150,8 +150,9 @@ class _VistaDiapositiva extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Center(
         child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(maxWidth: AppMedidas.anchoMaximoFormulario),
+          constraints: const BoxConstraints(
+            maxWidth: AppMedidas.anchoMaximoFormulario,
+          ),
           child: Column(
             children: [
               Container(
@@ -188,7 +189,9 @@ class _VistaDiapositiva extends StatelessWidget {
                       Text(
                         diapositiva.texto,
                         textAlign: TextAlign.center,
-                        style: textos.bodyLarge?.copyWith(color: AppColores.texto),
+                        style: textos.bodyLarge?.copyWith(
+                          color: AppColores.texto,
+                        ),
                       ),
                       if (diapositiva.conEmojis) ...[
                         const SizedBox(height: 12),
@@ -232,7 +235,9 @@ class _Puntos extends StatelessWidget {
               width: i == actual ? 24 : 8,
               height: 8,
               decoration: BoxDecoration(
-                color: i == actual ? AppColores.primario : AppColores.sobreAtenuado,
+                color: i == actual
+                    ? AppColores.primario
+                    : AppColores.sobreAtenuado,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),

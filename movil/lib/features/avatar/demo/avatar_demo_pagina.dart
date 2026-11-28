@@ -113,9 +113,18 @@ class _AvatarDemoPaginaState extends State<AvatarDemoPagina> {
             const SizedBox(height: 12),
             SegmentedButton<EmocionAvatar>(
               segments: const [
-                ButtonSegment(value: EmocionAvatar.neutral, label: Text('Neutral')),
-                ButtonSegment(value: EmocionAvatar.alegre, label: Text('Alegre')),
-                ButtonSegment(value: EmocionAvatar.empatico, label: Text('Empático')),
+                ButtonSegment(
+                  value: EmocionAvatar.neutral,
+                  label: Text('Neutral'),
+                ),
+                ButtonSegment(
+                  value: EmocionAvatar.alegre,
+                  label: Text('Alegre'),
+                ),
+                ButtonSegment(
+                  value: EmocionAvatar.empatico,
+                  label: Text('Empático'),
+                ),
               ],
               selected: {_controlador.estado.emocion},
               onSelectionChanged: (s) => _controlador.cambiarEmocion(s.first),

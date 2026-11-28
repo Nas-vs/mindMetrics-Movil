@@ -20,71 +20,87 @@ void main() {
       expect(vm.puedeGuardar, isTrue);
     });
 
-    test('guarda con el día LOCAL y solo el nivel (detalle opcional, CA-4)', () async {
-      final repo = RepositorioAnimoFalso();
-      final vm = vmCon(repo);
-      await vm.cargar();
-      vm.elegirNivel(3);
-      expect(await vm.guardar(), ResultadoGuardado.sincronizado);
-      final r = repo.guardados.single;
-      expect(r.fecha, '2026-11-21');
-      expect(r.nivel, 3);
-      expect(r.emociones, isEmpty);
-      expect(r.nota, isNull);
-    });
+    test(
+      'guarda con el día LOCAL y solo el nivel (detalle opcional, CA-4)',
+      () async {
+        final repo = RepositorioAnimoFalso();
+        final vm = vmCon(repo);
+        await vm.cargar();
+        vm.elegirNivel(3);
+        expect(await vm.guardar(), ResultadoGuardado.sincronizado);
+        final r = repo.guardados.single;
+        expect(r.fecha, '2026-11-21');
+        expect(r.nivel, 3);
+        expect(r.emociones, isEmpty);
+        expect(r.nota, isNull);
+      },
+    );
 
-    test('CA-4: emociones, factores y nota se envían; la nota se recorta', () async {
-      final repo = RepositorioAnimoFalso();
-      final vm = vmCon(repo);
-      await vm.cargar();
-      vm
-        ..elegirNivel(5)
-        ..alternarEmocion(1)
-        ..alternarEmocion(2)
-        ..alternarEmocion(2) // deseleccionar
-        ..alternarFactor(1)
-        ..cambiarNota('  buen día  ');
-      await vm.guardar();
-      final r = repo.guardados.single;
-      expect(r.emociones, {1});
-      expect(r.factores, {1});
-      expect(r.nota, 'buen día');
-    });
+    test(
+      'CA-4: emociones, factores y nota se envían; la nota se recorta',
+      () async {
+        final repo = RepositorioAnimoFalso();
+        final vm = vmCon(repo);
+        await vm.cargar();
+        vm
+          ..elegirNivel(5)
+          ..alternarEmocion(1)
+          ..alternarEmocion(2)
+          ..alternarEmocion(2) // deseleccionar
+          ..alternarFactor(1)
+          ..cambiarNota('  buen día  ');
+        await vm.guardar();
+        final r = repo.guardados.single;
+        expect(r.emociones, {1});
+        expect(r.factores, {1});
+        expect(r.nota, 'buen día');
+      },
+    );
 
-    test('CA-3: si ya registró hoy, carga en modo edición con el mismo id', () async {
-      final repo = RepositorioAnimoFalso(
-        existente: RegistroAnimo(
-          id: 'id-existente',
-          fecha: '2026-11-21',
-          nivel: 2,
-          emociones: const {1},
-          nota: 'cansado',
-          actualizadoEnCliente: DateTime(2026, 11, 21, 8),
-        ),
-      );
-      final vm = vmCon(repo);
-      await vm.cargar();
-      expect(vm.esEdicion, isTrue);
-      expect(vm.nivel, 2);
-      expect(vm.panelAbierto, isTrue);
-      vm.elegirNivel(4);
-      await vm.guardar();
-      expect(repo.guardados.single.id, 'id-existente');
-    });
+    test(
+      'CA-3: si ya registró hoy, carga en modo edición con el mismo id',
+      () async {
+        final repo = RepositorioAnimoFalso(
+          existente: RegistroAnimo(
+            id: 'id-existente',
+            fecha: '2026-11-21',
+            nivel: 2,
+            emociones: const {1},
+            nota: 'cansado',
+            actualizadoEnCliente: DateTime(2026, 11, 21, 8),
+          ),
+        );
+        final vm = vmCon(repo);
+        await vm.cargar();
+        expect(vm.esEdicion, isTrue);
+        expect(vm.nivel, 2);
+        expect(vm.panelAbierto, isTrue);
+        vm.elegirNivel(4);
+        await vm.guardar();
+        expect(repo.guardados.single.id, 'id-existente');
+      },
+    );
 
-    test('dos guardados seguidos reutilizan el id (un registro por día)', () async {
-      final repo = RepositorioAnimoFalso();
-      final vm = vmCon(repo);
-      await vm.cargar();
-      vm.elegirNivel(1);
-      await vm.guardar();
-      vm.elegirNivel(2);
-      await vm.guardar();
-      expect(repo.guardados.map((r) => r.id).toSet(), hasLength(1));
-    });
+    test(
+      'dos guardados seguidos reutilizan el id (un registro por día)',
+      () async {
+        final repo = RepositorioAnimoFalso();
+        final vm = vmCon(repo);
+        await vm.cargar();
+        vm.elegirNivel(1);
+        await vm.guardar();
+        vm.elegirNivel(2);
+        await vm.guardar();
+        expect(repo.guardados.map((r) => r.id).toSet(), hasLength(1));
+      },
+    );
 
     test('sin conexión devuelve pendiente (se sincroniza después)', () async {
-      final vm = vmCon(RepositorioAnimoFalso(resultado: ResultadoGuardado.pendienteSinConexion));
+      final vm = vmCon(
+        RepositorioAnimoFalso(
+          resultado: ResultadoGuardado.pendienteSinConexion,
+        ),
+      );
       await vm.cargar();
       vm.elegirNivel(3);
       expect(await vm.guardar(), ResultadoGuardado.pendienteSinConexion);
@@ -118,8 +134,12 @@ void main() {
         'nivel': 4,
         'nota': null,
         'actualizado_en_cliente': '2026-11-21T10:00:00Z',
-        'registro_emociones': [{'emocion_id': 3}],
-        'registro_factores': [{'factor_id': 2}],
+        'registro_emociones': [
+          {'emocion_id': 3},
+        ],
+        'registro_factores': [
+          {'factor_id': 2},
+        ],
       });
       expect(fila.emociones, {3});
       expect(fila.factores, {2});

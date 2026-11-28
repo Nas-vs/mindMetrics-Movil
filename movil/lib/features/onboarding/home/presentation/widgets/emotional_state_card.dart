@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/constants/app_colors.dart';
 
 /// Contenedor de la sección "Estado emocional".
@@ -38,7 +39,11 @@ class EmotionalStateCard extends StatelessWidget {
             color: AppColors.cardTranslucent,
             borderRadius: BorderRadius.circular(20),
             boxShadow: const [
-              BoxShadow(color: Colors.black12, offset: Offset(0, 3), blurRadius: 8),
+              BoxShadow(
+                color: Colors.black12,
+                offset: Offset(0, 3),
+                blurRadius: 8,
+              ),
             ],
           ),
           child: Material(

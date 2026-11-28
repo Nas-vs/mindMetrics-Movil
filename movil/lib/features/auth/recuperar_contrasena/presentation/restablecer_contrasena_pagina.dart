@@ -73,11 +73,13 @@ class _RestablecerContrasenaPaginaState
           // El enlace dejó de servir mientras escribía: se descarta y el
           // router lleva al login.
           _mostrarAviso('Este enlace ya no es válido. Solicita uno nuevo');
-          ref.read(restablecerContrasenaVistaModeloProvider.notifier).cancelar();
+          ref
+              .read(restablecerContrasenaVistaModeloProvider.notifier)
+              .cancelar();
         case ErrorRecuperacion.sinConexion:
           _mostrarAviso('Sin conexión. Revisa tu internet e intenta de nuevo');
         case ErrorRecuperacion.servidor ||
-              ErrorRecuperacion.demasiadasSolicitudes:
+            ErrorRecuperacion.demasiadasSolicitudes:
           _mostrarAviso('Algo salió mal, intenta más tarde');
         case null:
           break;
@@ -120,7 +122,10 @@ class _RestablecerContrasenaPaginaState
                 autofillHints: const [AutofillHints.newPassword],
                 textInputAction: TextInputAction.next,
                 scrollPadding: _espacioTeclado,
-                decoration: InputDecoration(hintText: 'Contraseña', suffixIcon: ojo),
+                decoration: InputDecoration(
+                  hintText: 'Contraseña',
+                  suffixIcon: ojo,
+                ),
                 validator: ValidadoresRegistro.contrasena,
                 onFieldSubmitted: (_) => _focoConfirmar.requestFocus(),
               ),
@@ -138,10 +143,13 @@ class _RestablecerContrasenaPaginaState
                 enableSuggestions: false,
                 textInputAction: TextInputAction.done,
                 scrollPadding: _espacioTeclado,
-                decoration:
-                    const InputDecoration(hintText: 'Confirmar contraseña'),
-                validator: (v) =>
-                    ValidadoresRegistro.confirmarContrasena(v, _contrasena.text),
+                decoration: const InputDecoration(
+                  hintText: 'Confirmar contraseña',
+                ),
+                validator: (v) => ValidadoresRegistro.confirmarContrasena(
+                  v,
+                  _contrasena.text,
+                ),
                 onFieldSubmitted: (_) => _enviar(),
               ),
             ),
@@ -153,8 +161,10 @@ class _RestablecerContrasenaPaginaState
                   onPressed: cargando
                       ? null
                       : () => ref
-                          .read(restablecerContrasenaVistaModeloProvider.notifier)
-                          .cancelar(),
+                            .read(
+                              restablecerContrasenaVistaModeloProvider.notifier,
+                            )
+                            .cancelar(),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

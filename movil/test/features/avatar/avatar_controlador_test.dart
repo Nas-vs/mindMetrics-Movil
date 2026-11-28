@@ -20,11 +20,20 @@ void main() {
 
   test('ciclo de un turno', () {
     c.hablar(emocion: EmocionAvatar.empatico);
-    expect(c.estado,
-        const EstadoAvatar(actividad: ActividadAvatar.hablando, emocion: EmocionAvatar.empatico));
+    expect(
+      c.estado,
+      const EstadoAvatar(
+        actividad: ActividadAvatar.hablando,
+        emocion: EmocionAvatar.empatico,
+      ),
+    );
     c.escuchar();
     expect(c.estado.actividad, ActividadAvatar.escuchando);
-    expect(c.estado.emocion, EmocionAvatar.empatico, reason: 'conserva la emoción');
+    expect(
+      c.estado.emocion,
+      EmocionAvatar.empatico,
+      reason: 'conserva la emoción',
+    );
     c.pensar();
     expect(c.estado.actividad, ActividadAvatar.pensando);
     c.detener();

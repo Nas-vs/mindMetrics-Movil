@@ -96,7 +96,9 @@ class InicioSesionRepositorio {
       throw const InicioSesionExcepcion(ErrorInicioSesion.sinConexion);
     } catch (e) {
       throw InicioSesionExcepcion(
-        _esErrorDeRed(e) ? ErrorInicioSesion.sinConexion : ErrorInicioSesion.servidor,
+        _esErrorDeRed(e)
+            ? ErrorInicioSesion.sinConexion
+            : ErrorInicioSesion.servidor,
       );
     }
   }
@@ -104,7 +106,9 @@ class InicioSesionRepositorio {
   Future<ResultadoInicioSesion> _manejarError(int estado, String correo) async {
     switch (estado) {
       case 401:
-        throw const InicioSesionExcepcion(ErrorInicioSesion.credencialesInvalidas);
+        throw const InicioSesionExcepcion(
+          ErrorInicioSesion.credencialesInvalidas,
+        );
       case 423:
         throw const InicioSesionExcepcion(ErrorInicioSesion.bloqueado);
       case 429:

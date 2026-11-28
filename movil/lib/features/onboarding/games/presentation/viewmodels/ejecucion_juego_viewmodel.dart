@@ -24,12 +24,19 @@ class EjecucionJuegoViewModel extends ChangeNotifier {
   int? _animoFinal; // 1 a 5 (CA-7)
   int _segundosTranscurridos = 0;
   Timer? _cronometro;
+  Map<String, Object> _detalle = const {};
+  bool _completo = false;
+  int _intento = 0;
 
   // Getters reactivos
   FaseJuego get fase => _fase;
   int? get animoInicial => _animoInicial;
   int? get animoFinal => _animoFinal;
   int get segundosTranscurridos => _segundosTranscurridos;
+  Map<String, Object> get detalle => _detalle;
+
+  /// Cambia al reiniciar: la mecánica del juego se vuelve a crear desde cero.
+  int get intento => _intento;
 
   /// CA-1: Elige el ánimo previo o null si decide omitir.
   void seleccionarAnimoInicial(int? nivel) {
@@ -63,13 +70,20 @@ class EjecucionJuegoViewModel extends ChangeNotifier {
   /// Reinicia la partida desde cero manteniendo el ánimo inicial.
   void reiniciarJuego() {
     _segundosTranscurridos = 0;
+    _detalle = const {};
+    _intento++;
     _fase = FaseJuego.jugando;
     _iniciarCronometro();
     notifyListeners();
   }
 
   /// CA-7: Finaliza el juego y pasa a la pantalla de cierre.
-  void finalizarJuego() {
+  ///
+  /// [detalle]: métricas del juego (RF-17/18/19). [completo] = false si el
+  /// usuario lo cortó antes de terminar.
+  void finalizarJuego({Map<String, Object>? detalle, bool completo = true}) {
+    if (detalle != null) _detalle = detalle;
+    _completo = completo;
     _fase = FaseJuego.finalizado;
     _detenerCronometro();
     notifyListeners();
@@ -89,8 +103,9 @@ class EjecucionJuegoViewModel extends ChangeNotifier {
       animoInicial: _animoInicial,
       animoFinal: _animoFinal,
       duracionSegundos: _segundosTranscurridos,
-      completado: _fase == FaseJuego.finalizado,
+      completado: _fase == FaseJuego.finalizado && _completo,
       fecha: DateTime.now(),
+      detalle: _detalle,
     );
   }
 

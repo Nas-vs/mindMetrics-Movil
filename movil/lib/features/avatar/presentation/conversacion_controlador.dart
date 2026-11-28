@@ -46,8 +46,8 @@ class ConversacionControlador extends ChangeNotifier {
     String mascota = 'Nimbus',
     String? apodo,
     this.maxSilencios = 3,
-  })  : sesion = SesionDialogo(guion, mascota: mascota, apodo: apodo),
-        lineasCrisis = guion.crisis.lineas;
+  }) : sesion = SesionDialogo(guion, mascota: mascota, apodo: apodo),
+       lineasCrisis = guion.crisis.lineas;
 
   final SesionDialogo sesion;
   final ServicioVoz voz;
@@ -108,11 +108,15 @@ class ConversacionControlador extends ChangeNotifier {
 
   /// Reintenta guardar tras un error.
   Future<void> reintentarGuardado() async {
-    if (_estado == EstadoConversacion.error && sesion.terminada) await _guardar();
+    if (_estado == EstadoConversacion.error && sesion.terminada) {
+      await _guardar();
+    }
   }
 
   /// Se puede escribir o tocar incluso mientras habla: lo interrumpe.
-  bool get _aceptaEntrada => sesion.esperaRespuesta && const {
+  bool get _aceptaEntrada =>
+      sesion.esperaRespuesta &&
+      const {
         EstadoConversacion.hablando,
         EstadoConversacion.escuchando,
         EstadoConversacion.esperandoTexto,
@@ -139,7 +143,12 @@ class ConversacionControlador extends ChangeNotifier {
       case TipoTurno.crisis:
         _cambiar(EstadoConversacion.crisis);
         // Sigue escuchando por si dice "sigamos"; la UI muestra las líneas.
-        if (voz.admiteEscucha) await _escucharYResponder(ciclo, estadoEspera: EstadoConversacion.crisis);
+        if (voz.admiteEscucha) {
+          await _escucharYResponder(
+            ciclo,
+            estadoEspera: EstadoConversacion.crisis,
+          );
+        }
       case TipoTurno.pregunta || TipoTurno.confirmacion || TipoTurno.aclaracion:
         if (voz.admiteEscucha) {
           await _escucharYResponder(ciclo);
@@ -149,7 +158,10 @@ class ConversacionControlador extends ChangeNotifier {
     }
   }
 
-  Future<void> _escucharYResponder(int ciclo, {EstadoConversacion? estadoEspera}) async {
+  Future<void> _escucharYResponder(
+    int ciclo, {
+    EstadoConversacion? estadoEspera,
+  }) async {
     _cambiar(estadoEspera ?? EstadoConversacion.escuchando);
     avatar.escuchar();
     final oido = await voz.escuchar();
@@ -158,7 +170,8 @@ class ConversacionControlador extends ChangeNotifier {
     if (oido == null || oido.trim().isEmpty) {
       _silencios++;
       avatar.detener();
-      if (_silencios >= maxSilencios || estadoEspera == EstadoConversacion.crisis) {
+      if (_silencios >= maxSilencios ||
+          estadoEspera == EstadoConversacion.crisis) {
         _cambiar(estadoEspera ?? EstadoConversacion.pausada);
         return;
       }
@@ -190,7 +203,8 @@ class ConversacionControlador extends ChangeNotifier {
   /// Interrumpe lo que esté diciendo o escuchando e invalida ese ciclo.
   Future<void> _cortarEscucha() async {
     _ciclo++;
-    if (_estado == EstadoConversacion.escuchando || _estado == EstadoConversacion.hablando) {
+    if (_estado == EstadoConversacion.escuchando ||
+        _estado == EstadoConversacion.hablando) {
       await voz.detener();
     }
   }

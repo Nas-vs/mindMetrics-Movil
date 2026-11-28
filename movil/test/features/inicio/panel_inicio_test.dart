@@ -26,7 +26,12 @@ void main() {
 
   group('Racha de registros', () {
     test('cuenta los días seguidos hasta hoy', () {
-      final n = {'2026-11-22': 4, '2026-11-21': 3, '2026-11-20': 5, '2026-11-18': 2};
+      final n = {
+        '2026-11-22': 4,
+        '2026-11-21': 3,
+        '2026-11-20': 5,
+        '2026-11-18': 2,
+      };
       expect(HomeSummaryModel.calcularRacha(n, hoy), 3);
     });
 
@@ -55,19 +60,32 @@ void main() {
       expect(semana[2].nivel, 2);
       expect(semana[4].nivel, 5);
       expect(semana[0].nivel, isNull);
-      expect(HomeSummaryModel.tituloSemana(semana, hoy), 'Semana del 9 al 15 nov');
+      expect(
+        HomeSummaryModel.tituloSemana(semana, hoy),
+        'Semana del 9 al 15 nov',
+      );
     });
 
-    test('si el último registro es de esta semana, se titula "Esta semana"', () {
-      final semana = HomeSummaryModel.ultimaSemanaRegistrada({'2026-11-17': 3}, hoy);
-      expect(semana.first.fecha, DateTime(2026, 11, 16));
-      expect(HomeSummaryModel.tituloSemana(semana, hoy), 'Esta semana');
-    });
+    test(
+      'si el último registro es de esta semana, se titula "Esta semana"',
+      () {
+        final semana = HomeSummaryModel.ultimaSemanaRegistrada({
+          '2026-11-17': 3,
+        }, hoy);
+        expect(semana.first.fecha, DateTime(2026, 11, 16));
+        expect(HomeSummaryModel.tituloSemana(semana, hoy), 'Esta semana');
+      },
+    );
 
     test('semana que cruza dos meses', () {
-      final semana = HomeSummaryModel.ultimaSemanaRegistrada({'2026-12-02': 4}, hoy);
+      final semana = HomeSummaryModel.ultimaSemanaRegistrada({
+        '2026-12-02': 4,
+      }, hoy);
       expect(semana.first.fecha, DateTime(2026, 11, 30));
-      expect(HomeSummaryModel.tituloSemana(semana, hoy), 'Semana del 30 nov al 6 dic');
+      expect(
+        HomeSummaryModel.tituloSemana(semana, hoy),
+        'Semana del 30 nov al 6 dic',
+      );
     });
 
     test('sin registros devuelve la semana actual vacía', () {
@@ -93,14 +111,23 @@ void main() {
 
   group('HomeViewModel', () {
     test('muestra el ánimo de hoy, el nivel y la racha', () async {
-      final repo = _RepoFalso(HomeSummaryModel(
-        username: 'juli',
-        animoHoy: 4,
-        racha: 1,
-        evaluacion: ResultadoEvaluacion.desdeJson({'nivel': 3, 'origen': 'evaluacion_inicial'}),
-      ));
+      final repo = _RepoFalso(
+        HomeSummaryModel(
+          username: 'juli',
+          animoHoy: 4,
+          racha: 1,
+          evaluacion: ResultadoEvaluacion.desdeJson({
+            'nivel': 3,
+            'origen': 'evaluacion_inicial',
+          }),
+        ),
+      );
       final aviso = ValueNotifier<int>(0);
-      final vm = HomeViewModel(repository: repo, ahora: () => hoy, recargarCuando: aviso);
+      final vm = HomeViewModel(
+        repository: repo,
+        ahora: () => hoy,
+        recargarCuando: aviso,
+      );
       await Future<void>.delayed(Duration.zero);
 
       expect(vm.username, 'juli');

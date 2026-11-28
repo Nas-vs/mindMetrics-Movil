@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/app_background.dart';
 
@@ -16,7 +17,10 @@ class DailySurveyView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textDark),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: AppColors.textDark,
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ),
@@ -39,7 +43,11 @@ class DailySurveyView extends StatelessWidget {
                   child: const Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.assignment_turned_in_rounded, size: 54, color: AppColors.primaryTeal),
+                      Icon(
+                        Icons.assignment_turned_in_rounded,
+                        size: 54,
+                        color: AppColors.primaryTeal,
+                      ),
                       SizedBox(height: 16),
                       Text(
                         'Encuesta Diaria',
@@ -53,7 +61,10 @@ class DailySurveyView extends StatelessWidget {
                       Text(
                         'Aquí se desplegarán las preguntas de la encuesta diaria para registrar tu estado emocional.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 15, color: AppColors.textMuted),
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ],
                   ),

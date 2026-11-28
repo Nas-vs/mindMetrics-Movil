@@ -34,11 +34,11 @@ class EstadoAvatar {
 
   /// Texto para lectores de pantalla (TalkBack / VoiceOver).
   String get descripcion => switch (actividad) {
-        ActividadAvatar.inactivo => 'en espera',
-        ActividadAvatar.escuchando => 'escuchando',
-        ActividadAvatar.pensando => 'pensando',
-        ActividadAvatar.hablando => 'hablando',
-      };
+    ActividadAvatar.inactivo => 'en espera',
+    ActividadAvatar.escuchando => 'escuchando',
+    ActividadAvatar.pensando => 'pensando',
+    ActividadAvatar.hablando => 'hablando',
+  };
 
   @override
   bool operator ==(Object other) =>

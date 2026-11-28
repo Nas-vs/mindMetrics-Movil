@@ -23,13 +23,13 @@ class HomeView extends StatelessWidget {
   /// Riesgo 1 (verde) … 5 (rojo). Tonos oscuros para contraste sobre la
   /// tarjeta clara (texto, no relleno).
   static Color colorRiesgo(int? nivel) => switch (nivel) {
-        1 => const Color(0xFF15803D),
-        2 => const Color(0xFF4D7C0F),
-        3 => const Color(0xFFB45309),
-        4 => const Color(0xFFC2410C),
-        5 => const Color(0xFFB91C1C),
-        _ => AppColors.accentOrange,
-      };
+    1 => const Color(0xFF15803D),
+    2 => const Color(0xFF4D7C0F),
+    3 => const Color(0xFFB45309),
+    4 => const Color(0xFFC2410C),
+    5 => const Color(0xFFB91C1C),
+    _ => AppColors.accentOrange,
+  };
 
   Future<void> _abrirYRecargar(BuildContext context, String ruta) async {
     await context.push(ruta);
@@ -46,7 +46,9 @@ class HomeView extends StatelessWidget {
           color: AppColors.primaryTeal,
           onRefresh: viewModel.loadSummary,
           child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,9 +125,14 @@ class HomeView extends StatelessWidget {
                   onTap: () => _abrirYRecargar(context, Rutas.calendario),
                   chartWidget: viewModel.cargandoPrimeraVez
                       ? const Center(
-                          child: CircularProgressIndicator(color: AppColors.primaryTeal),
+                          child: CircularProgressIndicator(
+                            color: AppColors.primaryTeal,
+                          ),
                         )
-                      : SemanaEmocional(dias: viewModel.semana, hoy: viewModel.hoy),
+                      : SemanaEmocional(
+                          dias: viewModel.semana,
+                          hoy: viewModel.hoy,
+                        ),
                 ),
 
                 Align(
@@ -150,13 +157,13 @@ class HomeView extends StatelessWidget {
   void _mostrarDetalleEvaluacion(BuildContext context, ResultadoEvaluacion r) {
     final texto = switch (r.estado) {
       EstadoEvaluacion.listo => [
-          'Nivel ${r.nivel} de 5 (${r.etiqueta!.toLowerCase()}).',
-          r.origen == 'encuesta_diaria'
-              ? 'Calculado con tus registros diarios.'
-              : 'Calculado con tu evaluación inicial.',
-          if (r.calculadoEn != null)
-            'Última actualización: ${HomeViewModel.formatearFechaLarga(r.calculadoEn!)}.',
-        ].join('\n'),
+        'Nivel ${r.nivel} de 5 (${r.etiqueta!.toLowerCase()}).',
+        r.origen == 'encuesta_diaria'
+            ? 'Calculado con tus registros diarios.'
+            : 'Calculado con tu evaluación inicial.',
+        if (r.calculadoEn != null)
+          'Última actualización: ${HomeViewModel.formatearFechaLarga(r.calculadoEn!)}.',
+      ].join('\n'),
       EstadoEvaluacion.calculando =>
         'Tu evaluación inicial está guardada. El resultado aparece aquí cuando '
             'termine el cálculo; desliza hacia abajo para actualizar.',
@@ -166,40 +173,66 @@ class HomeView extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      // Navegador raíz: la hoja queda ENCIMA de la barra flotante del shell
+      // (antes la barra tapaba el botón del final).
+      useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: AppColors.cardBackground,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              r.textoCorto,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: colorRiesgo(r.nivel),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(texto, style: const TextStyle(fontSize: 14, color: AppColors.textDark)),
-            const SizedBox(height: 12),
-            const Text(
-              'Este resultado es orientativo y no reemplaza un diagnóstico profesional.',
-              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-            ),
-            if ((r.nivel ?? 0) >= 4) ...[
-              const SizedBox(height: 8),
-              const Text(
-                'Te recomendamos hablar con un profesional de salud mental.',
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                r.textoCorto,
                 style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textDark,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: colorRiesgo(r.nivel),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                texto,
+                style: const TextStyle(fontSize: 14, color: AppColors.textDark),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Este resultado es orientativo y no reemplaza un diagnóstico profesional.',
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+              ),
+              if ((r.nivel ?? 0) >= 4) ...[
+                const SizedBox(height: 8),
+                const Text(
+                  'Te recomendamos hablar con un profesional de salud mental.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textDark,
+                  ),
+                ),
+              ],
+              // Fase 6 del avatar: resultado completo, historial y acciones
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primaryTeal,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _abrirYRecargar(context, Rutas.cuestionarios);
+                  },
+                  child: const Text('Ver mi resultado completo'),
                 ),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );

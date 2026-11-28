@@ -94,7 +94,9 @@ void main() {
       (tester) async {
         final repo = MockJuegosRepositorio(nivelMock: 4);
         final vm = GamesViewModel(repositorio: repo);
-        await pumpEventQueue();
+        // pumpEventQueue() dentro de testWidgets se queda esperando para
+        // siempre (el reloj es falso); pump() deja terminar la carga.
+        await tester.pump();
 
         await tester.pumpWidget(
           MaterialApp(
@@ -105,9 +107,10 @@ void main() {
 
         // Comprueba títulos y chips principales
         expect(find.text('Juegos de bienestar'), findsOneWidget);
-        expect(find.text('Todos'), findsOneWidget);
-        expect(find.text('Relajarme'), findsOneWidget);
-        expect(find.text('Constancia'), findsOneWidget);
+        // El objetivo también aparece en las tarjetas: se busca solo en los chips
+        expect(find.widgetWithText(ChoiceChip, 'Todos'), findsOneWidget);
+        expect(find.widgetWithText(ChoiceChip, 'Relajarme'), findsOneWidget);
+        expect(find.widgetWithText(ChoiceChip, 'Constancia'), findsOneWidget);
 
         // Comprueba el badge de recomendado (CA-3)
         expect(find.text('Recomendado'), findsOneWidget);
@@ -117,12 +120,23 @@ void main() {
         expect(find.text('Respiración sostenida'), findsOneWidget);
 
         // Simula el toque en el chip "Constancia" (CA-2)
-        await tester.tap(find.text('Constancia'));
+        // Es el último chip de la fila horizontal: puede quedar fuera de la
+        // pantalla de prueba (800x600), así que primero se desplaza hasta él.
+        final chipConstancia = find.widgetWithText(ChoiceChip, 'Constancia');
+        await tester.ensureVisible(chipConstancia);
+        await tester.pumpAndSettle();
+        await tester.tap(chipConstancia);
         await tester.pumpAndSettle();
 
-        // Ahora solo debe mostrarse Jardín emocional y no Respiración
-        expect(find.text('Jardín emocional'), findsOneWidget);
+        // Ahora solo debe mostrarse Jardín emocional (objetivo Constancia)
+        expect(
+          tester.widget<ChoiceChip>(chipConstancia).selected,
+          isTrue,
+          reason: 'el chip queda seleccionado',
+        );
+        expect(find.text('Jardín emocional'), findsWidgets);
         expect(find.text('Respiración sostenida'), findsNothing);
+        expect(find.text('Memoria de emociones'), findsNothing);
       },
     );
   });

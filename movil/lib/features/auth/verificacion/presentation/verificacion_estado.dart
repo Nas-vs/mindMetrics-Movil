@@ -47,15 +47,14 @@ class VerificacionEstado {
     bool? exito,
     bool? descartada,
     ErrorVerificacion? error,
-  }) =>
-      VerificacionEstado(
-        cargando: cargando ?? this.cargando,
-        reenviando: reenviando ?? this.reenviando,
-        intentosFallidos: intentosFallidos ?? this.intentosFallidos,
-        reenviosUsados: reenviosUsados ?? this.reenviosUsados,
-        segundosParaReenviar: segundosParaReenviar ?? this.segundosParaReenviar,
-        exito: exito ?? this.exito,
-        descartada: descartada ?? this.descartada,
-        error: error,
-      );
+  }) => VerificacionEstado(
+    cargando: cargando ?? this.cargando,
+    reenviando: reenviando ?? this.reenviando,
+    intentosFallidos: intentosFallidos ?? this.intentosFallidos,
+    reenviosUsados: reenviosUsados ?? this.reenviosUsados,
+    segundosParaReenviar: segundosParaReenviar ?? this.segundosParaReenviar,
+    exito: exito ?? this.exito,
+    descartada: descartada ?? this.descartada,
+    error: error,
+  );
 }
