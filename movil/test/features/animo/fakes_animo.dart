@@ -36,8 +36,9 @@ class RepositorioAnimoFalso implements RegistroAnimoRepositorio {
 
   @override
   Future<ResultadoGuardado> guardar(RegistroAnimo registro) async {
-    if (errorServidor != null)
+    if (errorServidor != null) {
       throw PostgrestException(message: errorServidor!);
+    }
     guardados.add(registro);
     return resultado;
   }

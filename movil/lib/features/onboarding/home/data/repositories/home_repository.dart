@@ -39,8 +39,9 @@ class HomeRepositorySupabase implements HomeRepository {
     try {
       final nickname =
           Supabase.instance.client.auth.currentUser?.appMetadata['nickname'];
-      if (nickname is String && nickname.trim().isNotEmpty)
+      if (nickname is String && nickname.trim().isNotEmpty) {
         return nickname.trim();
+      }
     } catch (_) {
       // Supabase sin inicializar (pruebas de widgets).
     }

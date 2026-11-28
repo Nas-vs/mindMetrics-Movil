@@ -198,8 +198,9 @@ class SesionDialogo {
     }
 
     final p = _actual;
-    if (_estado == _Estado.confirmacion)
+    if (_estado == _Estado.confirmacion) {
       return _responderConfirmacion(t, texto, p);
+    }
     return _evaluar(extraer(texto, p), p);
   }
 
@@ -237,8 +238,9 @@ class SesionDialogo {
     }
     if (sn.ok && sn.valor == false) {
       // "no, siete": trae el valor correcto → se toma sin volver a preguntar
-      if (traeOtroValor)
+      if (traeOtroValor) {
         return _guardarYSeguir(nuevo.valor!, guion.mensaje('confirmado'));
+      }
       _pendiente = null;
       _estado = _Estado.respuesta;
       return Turno(
@@ -255,8 +257,9 @@ class SesionDialogo {
 
   Turno _evaluar(Extraccion ex, PreguntaGuion p) {
     if (ex.ok) {
-      if (ex.confianza >= guion.umbralConfirmacion)
+      if (ex.confianza >= guion.umbralConfirmacion) {
         return _guardarYSeguir(ex.valor!);
+      }
       _pendiente = ex.valor;
       _estado = _Estado.confirmacion;
       return _turnoConfirmar();

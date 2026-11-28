@@ -217,7 +217,7 @@ class _DiaCalendarioHojaState extends ConsumerState<DiaCalendarioHoja> {
             ),
           ),
         ),
-        if (accion != null) accion,
+        ?accion,
       ],
     ),
   );

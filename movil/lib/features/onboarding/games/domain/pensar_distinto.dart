@@ -136,10 +136,12 @@ class PensarDistintoJuego {
 
   String get mensajeFinal {
     final p = maximo == 0 ? 0 : _aciertos / maximo;
-    if (p >= 0.8)
+    if (p >= 0.8) {
       return '¡Excelente! Reconoces muy bien las trampas del pensamiento.';
-    if (p >= 0.5)
+    }
+    if (p >= 0.5) {
       return 'Vas muy bien. Con práctica, detectarlas se vuelve automático.';
+    }
     return 'Buen comienzo. Reconocer estas trampas es una habilidad que se entrena.';
   }
 

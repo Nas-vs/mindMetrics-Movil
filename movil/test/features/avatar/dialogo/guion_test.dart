@@ -105,8 +105,9 @@ void main() {
         expect(p.min, isNotNull, reason: p.campo);
         expect(p.max, isNotNull, reason: p.campo);
       }
-      if (p.periodo == 'semana')
+      if (p.periodo == 'semana') {
         expect(p.diasPorSemana, inInclusiveRange(1, 7), reason: p.campo);
+      }
     }
   });
 

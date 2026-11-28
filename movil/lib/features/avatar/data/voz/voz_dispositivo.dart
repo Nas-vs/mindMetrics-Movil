@@ -79,8 +79,9 @@ class VozDispositivo implements ServicioVoz {
         ((await _tts.getLanguages) as List?)?.map((e) => '$e') ??
         const <String>[];
     final idiomaTts = elegirIdioma(idiomasTts);
-    if (_idiomaEscucha == null || idiomaTts == null)
+    if (_idiomaEscucha == null || idiomaTts == null) {
       return DisponibilidadVoz.sinEspanol;
+    }
 
     await _tts.setLanguage(idiomaTts);
     await _tts.setSpeechRate(0.5);

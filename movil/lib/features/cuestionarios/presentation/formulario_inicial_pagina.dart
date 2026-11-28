@@ -61,8 +61,9 @@ class _FormularioInicialPaginaState
           await (widget.cargarGuion ?? const GuionRepositorio().cargar)();
       if (mounted) setState(() => _form = FormularioEvaluacion(guion));
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _errorCarga = 'No se pudo abrir el formulario.');
+      }
     }
   }
 

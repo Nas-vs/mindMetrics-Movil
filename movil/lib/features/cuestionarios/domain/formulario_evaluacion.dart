@@ -80,8 +80,9 @@ class FormularioEvaluacion {
 
   /// Fila para `insert` en `evaluaciones_iniciales` (canal = formulario).
   Map<String, Object> fila() {
-    if (!completo)
+    if (!completo) {
       throw StateError('Faltan respuestas: ${faltantes.join(', ')}');
+    }
     return {'canal': 'formulario', ..._respuestas};
   }
 }

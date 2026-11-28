@@ -108,8 +108,9 @@ class ConversacionControlador extends ChangeNotifier {
 
   /// Reintenta guardar tras un error.
   Future<void> reintentarGuardado() async {
-    if (_estado == EstadoConversacion.error && sesion.terminada)
+    if (_estado == EstadoConversacion.error && sesion.terminada) {
       await _guardar();
+    }
   }
 
   /// Se puede escribir o tocar incluso mientras habla: lo interrumpe.
@@ -142,11 +143,12 @@ class ConversacionControlador extends ChangeNotifier {
       case TipoTurno.crisis:
         _cambiar(EstadoConversacion.crisis);
         // Sigue escuchando por si dice "sigamos"; la UI muestra las líneas.
-        if (voz.admiteEscucha)
+        if (voz.admiteEscucha) {
           await _escucharYResponder(
             ciclo,
             estadoEspera: EstadoConversacion.crisis,
           );
+        }
       case TipoTurno.pregunta || TipoTurno.confirmacion || TipoTurno.aclaracion:
         if (voz.admiteEscucha) {
           await _escucharYResponder(ciclo);

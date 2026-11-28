@@ -104,8 +104,9 @@ class CitaExcepcion implements Exception {
         texto.contains('modalidad_no_disponible')) {
       return const CitaExcepcion('Ese horario ya no está disponible.');
     }
-    if (e is PostgrestException)
+    if (e is PostgrestException) {
       return CitaExcepcion('No se pudo completar: $texto');
+    }
     return const CitaExcepcion('Sin conexión. Inténtalo de nuevo.');
   }
 }

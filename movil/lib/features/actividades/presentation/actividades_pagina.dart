@@ -237,8 +237,9 @@ class _FormularioActividadState extends State<FormularioActividad> {
       firstDate: hoy,
       lastDate: hoy.add(const Duration(days: 365)),
     );
-    if (elegida != null)
+    if (elegida != null) {
       setState(() => _a = _a.copyWith(fecha: fechaLocal(elegida)));
+    }
   }
 
   Future<void> _elegirHora() async {
@@ -249,8 +250,9 @@ class _FormularioActividadState extends State<FormularioActividad> {
           ? const TimeOfDay(hour: 8, minute: 0)
           : TimeOfDay(hour: p[0], minute: p[1]),
     );
-    if (elegida != null)
+    if (elegida != null) {
       setState(() => _a = _a.copyWith(hora: () => horaTexto(elegida)));
+    }
   }
 
   void _guardar() {

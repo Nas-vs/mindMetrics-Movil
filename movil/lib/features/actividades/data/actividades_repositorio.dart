@@ -53,8 +53,9 @@ class ActividadesSupabase implements ActividadesRepositorio {
         porId[a.id] = a;
       }
     } catch (_) {
-      if (cola.isEmpty)
+      if (cola.isEmpty) {
         rethrow; // sin red y sin nada guardado: que lo diga la pantalla
+      }
     }
     // Lo pendiente en el celular es más nuevo que lo del servidor.
     final hoy = fechaLocal(_reloj());

@@ -143,8 +143,9 @@ bool _esNumero(String w) =>
     final j = i + 1;
     if (w == 'ciento' && j < p.length) {
       final resto = _numeroEn(p, j);
-      if (resto != null && resto.$1 < 100)
+      if (resto != null && resto.$1 < 100) {
         return (100.0 + resto.$1, resto.$2, true);
+      }
     }
     return (100.0, j, true);
   }
@@ -164,8 +165,9 @@ bool _esNumero(String w) =>
   final unidad = _unidades[w];
   if (unidad != null) {
     // "un ocho", "una seis": el artículo no es un número
-    if ((w == 'un' || w == 'una') && i + 1 < p.length && _esNumero(p[i + 1]))
+    if ((w == 'un' || w == 'una') && i + 1 < p.length && _esNumero(p[i + 1])) {
       return null;
+    }
     return (unidad.toDouble(), i + 1, true);
   }
   return null;

@@ -244,8 +244,9 @@ GoRouter crearRouter({
             context.go(Rutas.cuestionarios);
           },
           alSalir: () {
-            if (evaluacionInicial?.pendiente ?? false)
+            if (evaluacionInicial?.pendiente ?? false) {
               evaluacionInicial?.omitirPorAhora();
+            }
             if (context.canPop()) {
               context.pop();
             } else {

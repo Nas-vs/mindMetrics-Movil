@@ -127,18 +127,20 @@ Extraccion extraerSiNo(String t) {
   final si = _primera(t, _si);
   final no = _primera(t, _no);
   if (si == null && no == null) return const Extraccion();
-  if (no == null)
+  if (no == null) {
     return const Extraccion(
       valor: true,
       confianza: 0.95,
       motivo: MotivoExtraccion.ok,
     );
-  if (si == null)
+  }
+  if (si == null) {
     return const Extraccion(
       valor: false,
       confianza: 0.95,
       motivo: MotivoExtraccion.ok,
     );
+  }
   return Extraccion(
     valor: si < no,
     confianza: 0.6,
@@ -245,8 +247,9 @@ Extraccion _extraerEscala(String t, PreguntaGuion p) {
   final ns = numeros(t);
   if (ns.isNotEmpty) {
     var (valor, confianza) = _valorNumerico(t);
-    if (valor == null)
+    if (valor == null) {
       return const Extraccion(motivo: MotivoExtraccion.ambiguo);
+    }
     final entero = (valor + 0.5).floor(); // 6.5 → 7
     if (valor != entero && confianza > 0.6) confianza = 0.6;
     if (entero < p.min! || entero > p.max!) {

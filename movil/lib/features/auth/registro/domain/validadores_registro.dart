@@ -21,8 +21,9 @@ class ValidadoresRegistro {
     final v = valor?.trim() ?? '';
     if (v.isEmpty) return 'Ingresa un nickname';
     if (_espacio.hasMatch(v)) return 'El nickname no puede tener espacios';
-    if (v.length < 3 || v.length > 20)
+    if (v.length < 3 || v.length > 20) {
       return 'Debe tener entre 3 y 20 caracteres';
+    }
     return null;
   }
 

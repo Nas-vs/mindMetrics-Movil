@@ -112,8 +112,9 @@ class _CambiarContrasenaPaginaState
                         validator: (v) {
                           final r = ValidadoresRegistro.contrasena(v);
                           if (r != null) return r;
-                          if (v == _actual.text)
+                          if (v == _actual.text) {
                             return 'Debe ser distinta de la actual';
+                          }
                           return null;
                         },
                       ),

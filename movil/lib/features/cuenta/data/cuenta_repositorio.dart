@@ -52,8 +52,9 @@ class CuentaRepositorio {
         'verificar_contrasena_actual',
         params: {'p_contrasena': actual},
       );
-      if (ok != true)
+      if (ok != true) {
         throw const CuentaExcepcion(ErrorCuenta.contrasenaIncorrecta);
+      }
       await _db.auth.updateUser(UserAttributes(password: nueva));
     } catch (e) {
       throw CuentaExcepcion(_traducir(e));
@@ -100,10 +101,12 @@ class CuentaRepositorio {
       return ErrorCuenta.servidor;
     }
     if (e is PostgrestException) {
-      if (e.message.contains('contrasena_incorrecta'))
+      if (e.message.contains('contrasena_incorrecta')) {
         return ErrorCuenta.contrasenaIncorrecta;
-      if (e.message.contains('demasiados_intentos'))
+      }
+      if (e.message.contains('demasiados_intentos')) {
         return ErrorCuenta.demasiadosIntentos;
+      }
       return ErrorCuenta.servidor;
     }
     final t = e.toString();

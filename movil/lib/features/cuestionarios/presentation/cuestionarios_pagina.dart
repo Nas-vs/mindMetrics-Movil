@@ -71,11 +71,12 @@ class _CuestionariosPaginaState extends ConsumerState<CuestionariosPagina> {
         });
       }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _error =
               'No pudimos cargar tus cuestionarios. Revisa tu conexión.',
         );
+      }
     } finally {
       if (mounted) setState(() => _cargando = false);
     }

@@ -94,8 +94,9 @@ class EstadoEvaluacionInicial extends ChangeNotifier {
 
   /// No aceptó conversar (eligió formulario o canceló).
   void omitirPorAhora() {
-    if (_situacion != SituacionEvaluacion.completa)
+    if (_situacion != SituacionEvaluacion.completa) {
       _cambiar(SituacionEvaluacion.omitida);
+    }
   }
 
   void _cambiar(SituacionEvaluacion s) {

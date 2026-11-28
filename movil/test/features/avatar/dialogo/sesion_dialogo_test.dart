@@ -19,8 +19,9 @@ void _verificar(Turno t, Map<String, dynamic> esperado, String donde) {
     _tipos[esperado['tipo']],
     reason: '$donde · tipo (${t.texto})',
   );
-  if (esperado.containsKey('campo'))
+  if (esperado.containsKey('campo')) {
     expect(t.campo, esperado['campo'], reason: '$donde · campo');
+  }
   if (esperado.containsKey('emocion')) {
     expect(
       t.emocion,
@@ -51,8 +52,9 @@ void main() {
       test(e['nombre'] as String, () {
         final s = SesionDialogo(guion);
         var t = s.iniciar();
-        if (e['inicio'] != null)
+        if (e['inicio'] != null) {
           _verificar(t, e['inicio'] as Map<String, dynamic>, 'inicio');
+        }
 
         final hasta = e['hasta'] as String?;
         if (hasta != null) {
@@ -81,8 +83,9 @@ void main() {
             reason: '$campo · tipo',
           );
         });
-        if (e.containsKey('hubo_crisis'))
+        if (e.containsKey('hubo_crisis')) {
           expect(s.huboCrisis, e['hubo_crisis']);
+        }
       });
     }
   });
