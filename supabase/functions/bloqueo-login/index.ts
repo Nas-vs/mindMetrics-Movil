@@ -65,6 +65,17 @@ Deno.serve(async (req: Request) => {
         return responder(403, { error: "correo_no_verificado" });
       }
 
+      // La cuenta pidió eliminarse (RF-25): está desactivada (baneada) hasta
+      // la purga. Se avisa con la fecha en vez de un error del servidor.
+      if (errorLogin.code === "user_banned") {
+        const { data: fecha, error: errorFecha } = await admin.rpc(
+          "fecha_eliminacion_cuenta",
+          { p_correo: correo },
+        );
+        if (errorFecha) throw errorFecha;
+        return responder(410, { error: "cuenta_desactivada", fecha_eliminacion: fecha });
+      }
+
       if (errorLogin.code === "invalid_credentials") {
         // ---------- 3. Sumar intento fallido (RF-04 CA-6 / CA-7) ----------
         // Se cuenta igual exista o no el correo, para no revelar cuáles

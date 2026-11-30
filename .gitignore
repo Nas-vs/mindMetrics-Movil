@@ -124,3 +124,8 @@ coverage/
 Thumbs.db
 *.swp
 *.log
+
+# Motor (Python)
+__pycache__/
+.venv*/
+movil/web_dev_config.yaml

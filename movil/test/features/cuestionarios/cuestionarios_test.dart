@@ -14,46 +14,76 @@ void main() {
   late Guion guion;
   setUpAll(() => guion = cargarGuion());
 
-  group('Formulario de evaluación inicial', () {
-    test('tiene las mismas preguntas que la conversación con la mascota', () {
-      final f = FormularioEvaluacion(guion);
+  group('Formulario de evaluación inicial (el de la web)', () {
+    test('tiene las 4 secciones de la web y las mismas 19 preguntas que la mascota', () {
+      final f = FormularioEvaluacion();
+      expect(f.secciones.map((s) => s.titulo), [
+        'Sobre ti',
+        'Tus hábitos',
+        'Cómo te sientes',
+        'Tus antecedentes',
+      ]);
+      expect(f.campos.length, 19);
       expect(
-        f.conRespuesta.map((p) => p.campo).toList(),
-        guion.preguntasConRespuesta.map((p) => p.campo).toList(),
+        f.campos.map((c) => c.campo).toSet(),
+        guion.preguntasConRespuesta.map((p) => p.campo).toSet(),
       );
-      expect(f.conRespuesta.length, 19);
+    });
+
+    test('las opciones son las mismas de la mascota (valores del CHECK)', () {
+      final f = FormularioEvaluacion();
+      for (final c in f.campos.where((c) => c.tipo == TipoCampo.opcion)) {
+        expect(
+          c.opciones.map((o) => o.valor).toSet(),
+          pregunta(guion, c.campo).opciones.map((o) => o.valor).toSet(),
+          reason: c.campo,
+        );
+      }
     });
 
     test('valida opciones, rangos y escalas', () {
-      final f = FormularioEvaluacion(guion);
-      expect(f.responder(pregunta(guion, 'genero'), 'otro_valor'), isNotNull);
-      expect(f.responder(pregunta(guion, 'genero'), 'femenino'), isNull);
-      expect(
-        f.responder(pregunta(guion, 'hr_sueno'), '25'),
-        isNotNull,
-        reason: 'máx. 24',
-      );
-      expect(
-        f.responder(pregunta(guion, 'hr_sueno'), '6,5'),
-        isNull,
-        reason: 'acepta coma',
-      );
+      final f = FormularioEvaluacion();
+      expect(f.responder('genero', 'otro_valor'), isNotNull);
+      expect(f.responder('genero', 'femenino'), isNull);
+      expect(f.responder('hr_sueno', '25'), isNotNull, reason: 'máx. 24');
+      expect(f.responder('hr_sueno', '6,5'), isNull, reason: 'acepta coma');
       expect(f.respuesta('hr_sueno'), 6.5);
-      expect(f.responder(pregunta(guion, 'estres_laboral'), 11), isNotNull);
-      expect(f.responder(pregunta(guion, 'estres_laboral'), 7), isNull);
-      expect(f.responder(pregunta(guion, 'uso_sustancias'), 'si'), isNotNull);
-      expect(f.responder(pregunta(guion, 'uso_sustancias'), false), isNull);
+      expect(f.responder('hr_trabajo', '45'), isNull, reason: 'semanal');
+      expect(f.responder('estres_laboral', 11), isNotNull);
+      expect(f.responder('estres_laboral', 7), isNull);
+      expect(f.responder('uso_sustancias', 'si'), isNotNull);
+      expect(f.responder('uso_sustancias', false), isNull);
+      expect(f.responder('hr_pantalla', ' '), isNotNull, reason: 'vacío');
     });
 
-    test('no arma la fila si faltan respuestas', () {
-      final f = FormularioEvaluacion(guion);
+    test('todo es obligatorio: no se completa una sección ni se arma la fila con vacíos', () {
+      final f = FormularioEvaluacion();
+      expect(f.seccionCompleta(0), isFalse);
+      expect(f.faltantesDe(0), [
+        'genero',
+        'estado_relacion',
+        'situacion_trabajo',
+      ]);
+      f.responder('genero', 'femenino');
+      f.responder('estado_relacion', 'soltero');
+      expect(f.seccionCompleta(0), isFalse);
+      f.responder('situacion_trabajo', 'estudiante');
+      expect(f.seccionCompleta(0), isTrue);
       expect(f.completo, isFalse);
-      expect(f.faltantes.first, 'genero');
       expect(f.fila, throwsStateError);
     });
 
+    test(
+      'una respuesta inválida borra la anterior (no queda un valor viejo)',
+      () {
+        final f = FormularioEvaluacion();
+        f.responder('hr_sueno', '7');
+        f.responder('hr_sueno', '30');
+        expect(f.respuesta('hr_sueno'), isNull);
+      },
+    );
+
     test('fase 7: con las mismas respuestas, la fila es igual a la de la voz (solo cambia canal)', () {
-      // Respuestas que produce la conversación del caso "camino feliz por voz"
       final escenario = (cargarCasos('casos_sesion.json')['escenarios'] as List)
           .cast<Map<String, dynamic>>()
           .firstWhere((e) => e['nombre'] == 'camino feliz por voz');
@@ -62,9 +92,9 @@ void main() {
         ...(escenario['respuestas'] as Map<String, dynamic>),
       };
 
-      final f = FormularioEvaluacion(guion);
-      for (final p in f.conRespuesta) {
-        expect(f.responder(p, voz[p.campo]), isNull, reason: p.campo);
+      final f = FormularioEvaluacion();
+      for (final c in f.campos) {
+        expect(f.responder(c.campo, voz[c.campo]), isNull, reason: c.campo);
       }
       final formulario = f.fila();
 

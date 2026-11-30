@@ -90,6 +90,20 @@ void main() {
     );
   });
 
+  test('RF-25: cuenta desactivada llega como su propio error', () async {
+    final c = crearContenedor(
+      RepositorioFalso(error: ErrorInicioSesion.cuentaDesactivada),
+    );
+    await c
+        .read(inicioSesionVistaModeloProvider.notifier)
+        .iniciarSesion(correo: 'ana@prueba.co', contrasena: 'Prueba123');
+
+    expect(
+      c.read(inicioSesionVistaModeloProvider).error,
+      ErrorInicioSesion.cuentaDesactivada,
+    );
+  });
+
   test('no envía dos veces mientras carga (CA-3)', () async {
     final repo = RepositorioFalso(
       resultado: ResultadoInicioSesion.requiereCodigo,

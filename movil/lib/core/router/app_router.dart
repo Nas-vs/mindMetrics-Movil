@@ -228,26 +228,32 @@ GoRouter crearRouter({
                 // Fase 6: prefiere el formulario clásico (sigue pendiente).
                 context.go(Rutas.formularioInicial);
               case ResultadoConversacion.cancelada:
-                evaluacionInicial?.omitirPorAhora();
-                context.go(Rutas.inicio);
+                // La evaluación es obligatoria: si no quiere conversar,
+                // la otra opción es el formulario.
+                context.go(
+                  (evaluacionInicial?.pendiente ?? false)
+                      ? Rutas.formularioInicial
+                      : Rutas.inicio,
+                );
             }
           },
         ),
       ),
       GoRoute(
-        // RF-20 / fase 6: evaluación inicial con el formulario clásico.
+        // Evaluación inicial con el formulario de la web (obligatoria: la
+        // otra opción es la mascota).
         path: Rutas.formularioInicial,
         parentNavigatorKey: navegadorRaiz,
         builder: (context, _) => FormularioInicialPagina(
+          obligatoria: evaluacionInicial?.pendiente ?? false,
           alGuardar: () {
             evaluacionInicial?.marcarCompleta();
             context.go(Rutas.cuestionarios);
           },
           alSalir: () {
             if (evaluacionInicial?.pendiente ?? false) {
-              evaluacionInicial?.omitirPorAhora();
-            }
-            if (context.canPop()) {
+              context.go(Rutas.avatar); // no hay salida sin llenarla
+            } else if (context.canPop()) {
               context.pop();
             } else {
               context.go(Rutas.inicio);
@@ -317,9 +323,10 @@ GoRouter crearRouter({
 ///   código de RF-05 o al entrar desde un celular conocido). Las demás rutas
 ///   públicas no se redirigen, para no interrumpir el flujo de registro y
 ///   verificación.
-/// - Con sesión y la encuesta inicial pendiente, /login y las rutas privadas
-///   llevan a /avatar (la mascota hace la encuesta inicial). El formulario
-///   clásico (/formulario-inicial) es la alternativa y también se permite.
+/// - Con sesión y la evaluación inicial pendiente, /login y las rutas
+///   privadas llevan a /avatar. Es obligatoria: solo se puede estar en
+///   /avatar (la mascota) o en /formulario-inicial (el formulario de la web)
+///   hasta que una de las dos la guarde.
 String? redirigirPorSesion(
   String ubicacion, {
   required bool haySesion,
@@ -375,5 +382,3 @@ class RefrescoPorStream extends ChangeNotifier {
     super.dispose();
   }
 }
-
-//test

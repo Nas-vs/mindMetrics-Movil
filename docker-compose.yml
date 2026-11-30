@@ -1,0 +1,20 @@
+# Motor experto de MindMetrics.
+#
+# Una sola vez, con Supabase local ya creado (`supabase start`):
+#   docker compose up -d --build motor
+#
+# Después arranca solo con Docker (restart: unless-stopped) y espera a
+# Supabase si todavía no está arriba. Ver motor/LEEME.md.
+services:
+  motor:
+    build: ./motor
+    image: mindmetrics-motor:local
+    container_name: mindmetrics-motor
+    restart: unless-stopped
+    environment:
+      # Supabase local publica Postgres en el puerto 54322 del PC.
+      MOTOR_DB_URL: ${MOTOR_DB_URL:-postgresql://motor_servicio_local:motor_local@host.docker.internal:54322/postgres}
+      MOTOR_BARRIDO_SEG: ${MOTOR_BARRIDO_SEG:-60}
+    extra_hosts:
+      # En Linux host.docker.internal no existe por defecto.
+      - "host.docker.internal:host-gateway"
