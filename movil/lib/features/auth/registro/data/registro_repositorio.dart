@@ -62,7 +62,8 @@ class RegistroRepositorio {
     } on AuthException catch (e) {
       // Con confirmación desactivada (config local actual), un correo
       // repetido responde 422 con código 'user_already_exists'.
-      final duplicado = e.code == 'user_already_exists' ||
+      final duplicado =
+          e.code == 'user_already_exists' ||
           e.code == 'email_exists' ||
           e.statusCode == '422';
       throw RegistroExcepcion(

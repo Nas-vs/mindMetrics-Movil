@@ -20,13 +20,13 @@ class ArgumentosVerificacion {
   /// Interpreta el `extra` de go_router. Devuelve null si no hay datos
   /// (por ejemplo, al reiniciar la app estando en /verificacion).
   static ArgumentosVerificacion? desdeExtra(Object? extra) => switch (extra) {
-        ArgumentosVerificacion a => a,
-        String correo when correo.isNotEmpty => ArgumentosVerificacion(
-            correo: correo,
-            motivo: MotivoVerificacion.registro,
-          ),
-        _ => null,
-      };
+    ArgumentosVerificacion a => a,
+    String correo when correo.isNotEmpty => ArgumentosVerificacion(
+      correo: correo,
+      motivo: MotivoVerificacion.registro,
+    ),
+    _ => null,
+  };
 }
 
 /// RF-05 CA-2: "ju•••@correo.com". Deja ver las 2 primeras letras.
@@ -35,6 +35,8 @@ String enmascararCorreo(String correo) {
   if (arroba <= 0) return correo;
   final usuario = correo.substring(0, arroba);
   final dominio = correo.substring(arroba);
-  final visible = usuario.length <= 2 ? usuario.substring(0, 1) : usuario.substring(0, 2);
+  final visible = usuario.length <= 2
+      ? usuario.substring(0, 1)
+      : usuario.substring(0, 2);
   return '$visible•••$dominio';
 }

@@ -3,7 +3,13 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Errores de dominio al guardar la evaluación. La UI solo conoce estos.
-enum ErrorEvaluacion { yaExiste, datoInvalido, sinPermiso, sinConexion, servidor }
+enum ErrorEvaluacion {
+  yaExiste,
+  datoInvalido,
+  sinPermiso,
+  sinConexion,
+  servidor,
+}
 
 class EvaluacionExcepcion implements Exception {
   const EvaluacionExcepcion(this.tipo);
@@ -16,11 +22,11 @@ class EvaluacionExcepcion implements Exception {
 /// Traduce el SQLSTATE de PostgREST. Contrato en la migración
 /// `20261108120000_motor_evaluacion_inicial.sql`.
 ErrorEvaluacion errorDePostgrest(String? codigo) => switch (codigo) {
-      '23505' => ErrorEvaluacion.yaExiste, // una evaluación inicial por usuario
-      '23514' || '23502' => ErrorEvaluacion.datoInvalido, // CHECK / NOT NULL
-      '42501' => ErrorEvaluacion.sinPermiso, // RLS o columna no permitida
-      _ => ErrorEvaluacion.servidor,
-    };
+  '23505' => ErrorEvaluacion.yaExiste, // una evaluación inicial por usuario
+  '23514' || '23502' => ErrorEvaluacion.datoInvalido, // CHECK / NOT NULL
+  '42501' => ErrorEvaluacion.sinPermiso, // RLS o columna no permitida
+  _ => ErrorEvaluacion.servidor,
+};
 
 /// Guarda la evaluación inicial que armó la conversación.
 /// Al insertarla, Supabase avisa al motor (pg_notify) y el nivel aparece en

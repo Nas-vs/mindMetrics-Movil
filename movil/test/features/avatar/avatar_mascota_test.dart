@@ -14,17 +14,22 @@ Future<AvatarControlador> _montar(
 }) async {
   final c = AvatarControlador();
   addTearDown(c.dispose);
-  await tester.pumpWidget(MaterialApp(
-    home: Center(child: AvatarMascota(personaje: personaje, controlador: c)),
-  ));
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Center(
+        child: AvatarMascota(personaje: personaje, controlador: c),
+      ),
+    ),
+  );
   await tester.pump(const Duration(milliseconds: 16));
   return c;
 }
 
 void main() {
   for (final p in PersonajesAvatar.todos) {
-    testWidgets('${p.id}: en reposo muestra ojos abiertos y sonrisa',
-        (tester) async {
+    testWidgets('${p.id}: en reposo muestra ojos abiertos y sonrisa', (
+      tester,
+    ) async {
       await _montar(tester, personaje: p);
       expect(_opacidad(tester, 'ojos_abiertos'), 1);
       expect(_opacidad(tester, 'boca_sonrisa'), 1);
@@ -76,16 +81,15 @@ void main() {
     c.hablar();
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 33));
-      final visibles = tester
-          .widgetList<Opacity>(find.byType(Opacity))
-          .where((o) {
-            final k = o.key;
-            if (k is! ValueKey<String>) return false;
-            final v = k.value;
-            return (v.startsWith('capa_boca_') || v.startsWith('capa_ojos_')) &&
-                o.opacity > 0;
-          })
-          .length;
+      final visibles = tester.widgetList<Opacity>(find.byType(Opacity)).where((
+        o,
+      ) {
+        final k = o.key;
+        if (k is! ValueKey<String>) return false;
+        final v = k.value;
+        return (v.startsWith('capa_boca_') || v.startsWith('capa_ojos_')) &&
+            o.opacity > 0;
+      }).length;
       expect(visibles, 2);
     }
   });

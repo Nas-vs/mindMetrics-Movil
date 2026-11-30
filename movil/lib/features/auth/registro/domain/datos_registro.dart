@@ -30,12 +30,12 @@ class DatosRegistro {
   /// - `crear_perfil_inicial` (RF-03, Juliana): nombre_completo, nickname, fecha_nacimiento
   /// - `registrar_consentimiento_inicial` (RF-02, Nasly): acepta_datos_sensibles, version_politica
   Map<String, dynamic> aMetadatos() => {
-        'nombre_completo': nombreCompleto.trim(),
-        'nickname': nickname.trim(),
-        'fecha_nacimiento': _aIsoFecha(fechaNacimiento),
-        'acepta_datos_sensibles': true,
-        'version_politica': versionPolitica,
-      };
+    'nombre_completo': nombreCompleto.trim(),
+    'nickname': nickname.trim(),
+    'fecha_nacimiento': _aIsoFecha(fechaNacimiento),
+    'acepta_datos_sensibles': true,
+    'version_politica': versionPolitica,
+  };
 
   /// AAAA-MM-DD, el formato que PostgreSQL convierte a `date`.
   static String _aIsoFecha(DateTime f) =>

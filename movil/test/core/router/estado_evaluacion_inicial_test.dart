@@ -1,9 +1,10 @@
-// Pruebas de EstadoEvaluacionInicial (redirección al avatar).
+// Pruebas de EstadoEvaluacionInicial (evaluación inicial obligatoria).
 // Se corren con:   flutter test test/core/router/
 
 import 'dart:async';
 
 import 'package:app_bienestar/core/router/estado_evaluacion_inicial.dart';
+import 'package:app_bienestar/features/recordatorio/data/almacen_clave_valor.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Deja correr los microtasks y futures pendientes (consultas simuladas).
@@ -27,16 +28,22 @@ void main() {
   });
   tearDown(() => sesion.close());
 
-  EstadoEvaluacionInicial crear({Future<bool> Function(String id)? consulta}) =>
-      EstadoEvaluacionInicial(
-        usuarioActual: () => usuario,
-        cambiosDeSesion: sesion.stream,
-        yaTieneEvaluacion: consulta ??
-            (id) async {
-              consultas.add(id);
-              return tieneEvaluacion[id] ?? false;
-            },
-      );
+  EstadoEvaluacionInicial crear({
+    Future<bool> Function(String id)? consulta,
+    AlmacenClaveValor? almacen,
+    Duration reintento = const Duration(seconds: 10),
+  }) => EstadoEvaluacionInicial(
+    usuarioActual: () => usuario,
+    cambiosDeSesion: sesion.stream,
+    almacen: almacen,
+    reintento: reintento,
+    yaTieneEvaluacion:
+        consulta ??
+        (id) async {
+          consultas.add(id);
+          return tieneEvaluacion[id] ?? false;
+        },
+  );
 
   /// Simula un evento de Auth y deja terminar la consulta.
   Future<void> evento() async {
@@ -76,50 +83,103 @@ void main() {
     expect(consultas, ['u1']);
   });
 
-  test('omitir por ahora deja de redirigir; al volver a entrar se pregunta otra vez', () async {
+  test('es obligatoria: no hay forma de omitirla (sigue pendiente)', () async {
     usuario = 'u1';
     final e = crear();
     await esperar();
-    e.omitirPorAhora();
-    expect(e.situacion, SituacionEvaluacion.omitida);
-    expect(e.pendiente, isFalse);
+    expect(e.pendiente, isTrue);
 
     usuario = null; // cerrar sesión
     await evento();
+    expect(e.pendiente, isFalse);
     usuario = 'u1'; // volver a entrar
     await evento();
     expect(e.pendiente, isTrue);
   });
 
-  test('marcar completa no se deshace con omitir', () async {
+  test(
+    'si la consulta falla queda pendiente (no deja pasar sin confirmar)',
+    () async {
+      usuario = 'u1';
+      final e = crear(consulta: (_) async => throw Exception('sin red'));
+      addTearDown(e.dispose); // cancela el reintento
+      await esperar();
+      expect(e.situacion, SituacionEvaluacion.pendiente);
+    },
+  );
+
+  test(
+    'tras un fallo reintenta y se desbloquea si ya la había hecho',
+    () async {
+      usuario = 'u1';
+      var intentos = 0;
+      final e = crear(
+        reintento: const Duration(milliseconds: 20),
+        consulta: (_) async {
+          intentos++;
+          if (intentos == 1) throw Exception('sin red');
+          return true;
+        },
+      );
+      await esperar();
+      expect(e.pendiente, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await esperar();
+      expect(e.situacion, SituacionEvaluacion.completa);
+      expect(intentos, 2);
+    },
+  );
+
+  test(
+    'recuerda en el celular a quien ya la hizo (entra sin consultar)',
+    () async {
+      final almacen = AlmacenEnMemoria();
+      tieneEvaluacion['u1'] = true;
+      usuario = 'u1';
+      crear(almacen: almacen);
+      await esperar();
+      expect(consultas, ['u1']);
+
+      // Otra vez la app, ahora sin red: no consulta y entra.
+      consultas.clear();
+      final e = crear(
+        almacen: almacen,
+        consulta: (_) async => throw Exception('sin red'),
+      );
+      await esperar();
+      expect(e.situacion, SituacionEvaluacion.completa);
+    },
+  );
+
+  test('marcar completa también queda recordado', () async {
+    final almacen = AlmacenEnMemoria();
     usuario = 'u1';
-    final e = crear();
+    final e = crear(almacen: almacen);
     await esperar();
     e.marcarCompleta();
-    e.omitirPorAhora();
-    expect(e.situacion, SituacionEvaluacion.completa);
-  });
-
-  test('si la consulta falla no se redirige (desconocida)', () async {
-    usuario = 'u1';
-    final e = crear(consulta: (_) async => throw Exception('sin red'));
-    await esperar();
-    expect(e.situacion, SituacionEvaluacion.desconocida);
-  });
-
-  test('si cambia el usuario mientras consulta, se ignora la respuesta vieja', () async {
-    final respuestas = <String, Completer<bool>>{};
-    usuario = 'u1';
-    final e = crear(consulta: (id) => (respuestas[id] = Completer<bool>()).future);
-    usuario = 'u2';
-    await evento();
-    respuestas['u1']!.complete(false); // u1 "pendiente" llega tarde
-    await esperar();
-    expect(e.situacion, SituacionEvaluacion.desconocida);
-    respuestas['u2']!.complete(true);
     await esperar();
     expect(e.situacion, SituacionEvaluacion.completa);
+    expect(almacen.datos.values, contains('1'));
   });
+
+  test(
+    'si cambia el usuario mientras consulta, se ignora la respuesta vieja',
+    () async {
+      final respuestas = <String, Completer<bool>>{};
+      usuario = 'u1';
+      final e = crear(
+        consulta: (id) => (respuestas[id] = Completer<bool>()).future,
+      );
+      usuario = 'u2';
+      await evento();
+      respuestas['u1']!.complete(false); // u1 "pendiente" llega tarde
+      await esperar();
+      expect(e.situacion, SituacionEvaluacion.desconocida);
+      respuestas['u2']!.complete(true);
+      await esperar();
+      expect(e.situacion, SituacionEvaluacion.completa);
+    },
+  );
 
   test('avisa a los listeners (el router se reevalúa)', () async {
     final e = crear();

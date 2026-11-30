@@ -28,5 +28,5 @@ class RegistroVistaModelo extends Notifier<RegistroEstado> {
 /// autoDispose: el estado se descarta al salir de la pantalla.
 final registroVistaModeloProvider =
     NotifierProvider.autoDispose<RegistroVistaModelo, RegistroEstado>(
-  RegistroVistaModelo.new,
-);
+      RegistroVistaModelo.new,
+    );

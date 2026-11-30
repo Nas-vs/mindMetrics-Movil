@@ -1,4 +1,3 @@
-
 class ValidadoresRegistro {
   ValidadoresRegistro._(); // Solo métodos estáticos: no se instancia.
 
@@ -17,13 +16,14 @@ class ValidadoresRegistro {
     return null;
   }
 
-
   /// La unicidad la verifica la RPC `nickname_disponible` en el repositorio.
   static String? nickname(String? valor) {
     final v = valor?.trim() ?? '';
     if (v.isEmpty) return 'Ingresa un nickname';
     if (_espacio.hasMatch(v)) return 'El nickname no puede tener espacios';
-    if (v.length < 3 || v.length > 20) return 'Debe tener entre 3 y 20 caracteres';
+    if (v.length < 3 || v.length > 20) {
+      return 'Debe tener entre 3 y 20 caracteres';
+    }
     return null;
   }
 
@@ -37,12 +37,12 @@ class ValidadoresRegistro {
   /// El backend exige 8 caracteres + mayúscula + minúscula + número;
   /// el carácter especial es una regla adicional del front.
   static Map<String, bool> reglasContrasena(String p) => {
-        'Mínimo 8 caracteres': p.length >= 8,
-        'Una letra mayúscula': p.contains(RegExp(r'[A-Z]')),
-        'Una letra minúscula': p.contains(RegExp(r'[a-z]')),
-        'Un número': p.contains(RegExp(r'\d')),
-        'Un carácter especial': p.contains(RegExp(r'[^A-Za-z0-9]')),
-      };
+    'Mínimo 8 caracteres': p.length >= 8,
+    'Una letra mayúscula': p.contains(RegExp(r'[A-Z]')),
+    'Una letra minúscula': p.contains(RegExp(r'[a-z]')),
+    'Un número': p.contains(RegExp(r'\d')),
+    'Un carácter especial': p.contains(RegExp(r'[^A-Za-z0-9]')),
+  };
 
   static String? contrasena(String? valor) {
     final v = valor ?? '';

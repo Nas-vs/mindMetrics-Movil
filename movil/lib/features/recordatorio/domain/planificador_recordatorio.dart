@@ -24,7 +24,13 @@ abstract final class PlanificadorRecordatorio {
   }) {
     final fechas = <DateTime>[];
     for (var i = 0; i < dias; i++) {
-      final fecha = DateTime(ahora.year, ahora.month, ahora.day + i, hora, minuto);
+      final fecha = DateTime(
+        ahora.year,
+        ahora.month,
+        ahora.day + i,
+        hora,
+        minuto,
+      );
       final esHoy = i == 0;
       if (esHoy && (registroHoy || !fecha.isAfter(ahora))) continue;
       fechas.add(fecha);

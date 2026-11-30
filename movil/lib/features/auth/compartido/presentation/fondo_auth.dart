@@ -51,7 +51,8 @@ class FondoAuth extends StatelessWidget {
                     // Ocupa al menos toda la pantalla, para que el pie quede
                     // abajo; si el teclado reduce el espacio, se desplaza.
                     constraints: BoxConstraints(
-                      minHeight: restricciones.maxHeight -
+                      minHeight:
+                          restricciones.maxHeight -
                           AppMedidas.margenPantalla * 2,
                     ),
                     child: IntrinsicHeight(
@@ -68,8 +69,9 @@ class FondoAuth extends StatelessWidget {
                               const SizedBox(height: 32),
                               Card(
                                 child: Padding(
-                                  padding:
-                                      const EdgeInsets.all(AppMedidas.relleno),
+                                  padding: const EdgeInsets.all(
+                                    AppMedidas.relleno,
+                                  ),
                                   child: tarjeta,
                                 ),
                               ),
@@ -212,9 +214,9 @@ class CampoConEtiqueta extends StatelessWidget {
           Text(
             etiqueta,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColores.texto,
-                  fontWeight: FontWeight.w500,
-                ),
+              color: AppColores.texto,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 6),
           child,

@@ -31,5 +31,5 @@ class InicioSesionVistaModelo extends Notifier<InicioSesionEstado> {
 /// autoDispose: el estado se descarta al salir de la pantalla.
 final inicioSesionVistaModeloProvider =
     NotifierProvider.autoDispose<InicioSesionVistaModelo, InicioSesionEstado>(
-  InicioSesionVistaModelo.new,
-);
+      InicioSesionVistaModelo.new,
+    );

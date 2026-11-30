@@ -16,27 +16,30 @@ enum TipoPregunta {
   mensaje;
 
   static TipoPregunta deJson(String t) => switch (t) {
-        'opcion' => opcion,
-        'numero' => numero,
-        'escala' => escala,
-        'si_no' => siNo,
-        'mensaje' => mensaje,
-        _ => throw FormatException('tipo de pregunta desconocido: $t'),
-      };
+    'opcion' => opcion,
+    'numero' => numero,
+    'escala' => escala,
+    'si_no' => siNo,
+    'mensaje' => mensaje,
+    _ => throw FormatException('tipo de pregunta desconocido: $t'),
+  };
 }
 
 EmocionAvatar _emocion(Object? e) =>
     EmocionAvatar.values.byName((e as String?) ?? 'neutral');
 
 class OpcionGuion {
-  OpcionGuion({required this.valor, required this.etiqueta, required List<String> sinonimos})
-      : sinonimos = sinonimos.map(normalizar).toList();
+  OpcionGuion({
+    required this.valor,
+    required this.etiqueta,
+    required List<String> sinonimos,
+  }) : sinonimos = sinonimos.map(normalizar).toList();
 
   factory OpcionGuion.deJson(Map<String, dynamic> j) => OpcionGuion(
-        valor: j['valor'] as String,
-        etiqueta: j['etiqueta'] as String,
-        sinonimos: (j['sinonimos'] as List).cast<String>(),
-      );
+    valor: j['valor'] as String,
+    etiqueta: j['etiqueta'] as String,
+    sinonimos: (j['sinonimos'] as List).cast<String>(),
+  );
 
   /// Valor que se guarda en la base (vocabulario del motor).
   final String valor;
@@ -59,19 +62,20 @@ class PreguntaGuion {
   });
 
   factory PreguntaGuion.deJson(Map<String, dynamic> j) => PreguntaGuion(
-        campo: j['campo'] as String,
-        tipo: TipoPregunta.deJson(j['tipo'] as String),
-        texto: j['texto'] as String,
-        emocion: _emocion(j['emocion']),
-        min: j['min'] as num?,
-        max: j['max'] as num?,
-        periodo: j['periodo'] as String?,
-        diasPorSemana: (j['dias_por_semana'] as num?)?.toInt() ?? 7,
-        unidad: (j['unidad'] as String?) ?? '',
-        opciones: [
-          for (final o in (j['opciones'] as List?) ?? const []) OpcionGuion.deJson(o as Map<String, dynamic>),
-        ],
-      );
+    campo: j['campo'] as String,
+    tipo: TipoPregunta.deJson(j['tipo'] as String),
+    texto: j['texto'] as String,
+    emocion: _emocion(j['emocion']),
+    min: j['min'] as num?,
+    max: j['max'] as num?,
+    periodo: j['periodo'] as String?,
+    diasPorSemana: (j['dias_por_semana'] as num?)?.toInt() ?? 7,
+    unidad: (j['unidad'] as String?) ?? '',
+    opciones: [
+      for (final o in (j['opciones'] as List?) ?? const [])
+        OpcionGuion.deJson(o as Map<String, dynamic>),
+    ],
+  );
 
   /// Columna de `evaluaciones_iniciales`. Las que empiezan por "_" no se guardan.
   final String campo;
@@ -101,13 +105,17 @@ class TextoConEmocion {
 }
 
 class LineaAyuda {
-  const LineaAyuda({required this.nombre, required this.numero, required this.horario});
+  const LineaAyuda({
+    required this.nombre,
+    required this.numero,
+    required this.horario,
+  });
 
   factory LineaAyuda.deJson(Map<String, dynamic> j) => LineaAyuda(
-        nombre: j['nombre'] as String,
-        numero: j['numero'] as String,
-        horario: j['horario'] as String,
-      );
+    nombre: j['nombre'] as String,
+    numero: j['numero'] as String,
+    horario: j['horario'] as String,
+  );
 
   final String nombre;
   final String numero;
@@ -121,16 +129,19 @@ class CrisisGuion {
     required this.emocion,
     required List<String> continuar,
     required this.lineas,
-  })  : frases = frases.map(normalizar).toList(),
-        continuar = continuar.map(normalizar).toList();
+  }) : frases = frases.map(normalizar).toList(),
+       continuar = continuar.map(normalizar).toList();
 
   factory CrisisGuion.deJson(Map<String, dynamic> j) => CrisisGuion(
-        frases: (j['frases'] as List).cast<String>(),
-        texto: j['texto'] as String,
-        emocion: _emocion(j['emocion']),
-        continuar: (j['continuar'] as List).cast<String>(),
-        lineas: [for (final l in j['lineas'] as List) LineaAyuda.deJson(l as Map<String, dynamic>)],
-      );
+    frases: (j['frases'] as List).cast<String>(),
+    texto: j['texto'] as String,
+    emocion: _emocion(j['emocion']),
+    continuar: (j['continuar'] as List).cast<String>(),
+    lineas: [
+      for (final l in j['lineas'] as List)
+        LineaAyuda.deJson(l as Map<String, dynamic>),
+    ],
+  );
 
   final List<String> frases;
   final String texto;
@@ -154,22 +165,23 @@ class Guion {
   });
 
   factory Guion.deJson(Map<String, dynamic> j) => Guion(
-        id: j['id'] as String,
-        version: j['version'] as String,
-        umbralConfirmacion: (j['umbral_confirmacion'] as num).toDouble(),
-        intentosAntesDeOpciones: (j['intentos_antes_de_opciones'] as num).toInt(),
-        bienvenida: TextoConEmocion.deJson(j['bienvenida'] as Map<String, dynamic>),
-        despedida: TextoConEmocion.deJson(j['despedida'] as Map<String, dynamic>),
-        mensajes: (j['mensajes'] as Map).cast<String, String>(),
-        crisis: CrisisGuion.deJson(j['crisis'] as Map<String, dynamic>),
-        comandos: {
-          for (final e in (j['comandos'] as Map<String, dynamic>).entries)
-            e.key: (e.value as List).cast<String>().map(normalizar).toList(),
-        },
-        preguntas: [
-          for (final p in j['preguntas'] as List) PreguntaGuion.deJson(p as Map<String, dynamic>),
-        ],
-      );
+    id: j['id'] as String,
+    version: j['version'] as String,
+    umbralConfirmacion: (j['umbral_confirmacion'] as num).toDouble(),
+    intentosAntesDeOpciones: (j['intentos_antes_de_opciones'] as num).toInt(),
+    bienvenida: TextoConEmocion.deJson(j['bienvenida'] as Map<String, dynamic>),
+    despedida: TextoConEmocion.deJson(j['despedida'] as Map<String, dynamic>),
+    mensajes: (j['mensajes'] as Map).cast<String, String>(),
+    crisis: CrisisGuion.deJson(j['crisis'] as Map<String, dynamic>),
+    comandos: {
+      for (final e in (j['comandos'] as Map<String, dynamic>).entries)
+        e.key: (e.value as List).cast<String>().map(normalizar).toList(),
+    },
+    preguntas: [
+      for (final p in j['preguntas'] as List)
+        PreguntaGuion.deJson(p as Map<String, dynamic>),
+    ],
+  );
 
   final String id;
   final String version;

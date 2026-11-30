@@ -39,29 +39,36 @@ void main() {
     final c = crearContenedor(
       RepositorioFalso(resultado: ResultadoInicioSesion.sesionIniciada),
     );
-    await c.read(inicioSesionVistaModeloProvider.notifier)
+    await c
+        .read(inicioSesionVistaModeloProvider.notifier)
         .iniciarSesion(correo: 'ana@prueba.co', contrasena: 'Prueba123');
 
-    expect(c.read(inicioSesionVistaModeloProvider).resultado,
-        ResultadoInicioSesion.sesionIniciada);
+    expect(
+      c.read(inicioSesionVistaModeloProvider).resultado,
+      ResultadoInicioSesion.sesionIniciada,
+    );
   });
 
   test('celular nuevo → pide código (CA-5)', () async {
     final c = crearContenedor(
       RepositorioFalso(resultado: ResultadoInicioSesion.requiereCodigo),
     );
-    await c.read(inicioSesionVistaModeloProvider.notifier)
+    await c
+        .read(inicioSesionVistaModeloProvider.notifier)
         .iniciarSesion(correo: 'ana@prueba.co', contrasena: 'Prueba123');
 
-    expect(c.read(inicioSesionVistaModeloProvider).resultado,
-        ResultadoInicioSesion.requiereCodigo);
+    expect(
+      c.read(inicioSesionVistaModeloProvider).resultado,
+      ResultadoInicioSesion.requiereCodigo,
+    );
   });
 
   test('credenciales inválidas llegan como error de dominio (CA-6)', () async {
     final c = crearContenedor(
       RepositorioFalso(error: ErrorInicioSesion.credencialesInvalidas),
     );
-    await c.read(inicioSesionVistaModeloProvider.notifier)
+    await c
+        .read(inicioSesionVistaModeloProvider.notifier)
         .iniciarSesion(correo: 'ana@prueba.co', contrasena: 'mala');
 
     final estado = c.read(inicioSesionVistaModeloProvider);
@@ -70,15 +77,37 @@ void main() {
   });
 
   test('bloqueo de 15 minutos (CA-7)', () async {
-    final c = crearContenedor(RepositorioFalso(error: ErrorInicioSesion.bloqueado));
-    await c.read(inicioSesionVistaModeloProvider.notifier)
+    final c = crearContenedor(
+      RepositorioFalso(error: ErrorInicioSesion.bloqueado),
+    );
+    await c
+        .read(inicioSesionVistaModeloProvider.notifier)
         .iniciarSesion(correo: 'ana@prueba.co', contrasena: 'mala');
 
-    expect(c.read(inicioSesionVistaModeloProvider).error, ErrorInicioSesion.bloqueado);
+    expect(
+      c.read(inicioSesionVistaModeloProvider).error,
+      ErrorInicioSesion.bloqueado,
+    );
+  });
+
+  test('RF-25: cuenta desactivada llega como su propio error', () async {
+    final c = crearContenedor(
+      RepositorioFalso(error: ErrorInicioSesion.cuentaDesactivada),
+    );
+    await c
+        .read(inicioSesionVistaModeloProvider.notifier)
+        .iniciarSesion(correo: 'ana@prueba.co', contrasena: 'Prueba123');
+
+    expect(
+      c.read(inicioSesionVistaModeloProvider).error,
+      ErrorInicioSesion.cuentaDesactivada,
+    );
   });
 
   test('no envía dos veces mientras carga (CA-3)', () async {
-    final repo = RepositorioFalso(resultado: ResultadoInicioSesion.requiereCodigo);
+    final repo = RepositorioFalso(
+      resultado: ResultadoInicioSesion.requiereCodigo,
+    );
     final c = crearContenedor(repo);
     final vm = c.read(inicioSesionVistaModeloProvider.notifier);
 

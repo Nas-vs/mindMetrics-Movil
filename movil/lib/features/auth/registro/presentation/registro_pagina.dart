@@ -54,16 +54,16 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
 
   /// Validaciones en el mismo orden que los campos en pantalla.
   List<String? Function()> get _validaciones => [
-        () => ValidadoresRegistro.nombreCompleto(_nombre.text),
-        () => ValidadoresRegistro.nickname(_nickname.text),
-        () => ValidadoresRegistro.correo(_correo.text),
-        () => ValidadoresRegistro.fechaNacimiento(_fechaNacimiento),
-        () => ValidadoresRegistro.contrasena(_contrasena.text),
-        () => ValidadoresRegistro.confirmarContrasena(
-              _confirmar.text,
-              _contrasena.text,
-            ),
-      ];
+    () => ValidadoresRegistro.nombreCompleto(_nombre.text),
+    () => ValidadoresRegistro.nickname(_nickname.text),
+    () => ValidadoresRegistro.correo(_correo.text),
+    () => ValidadoresRegistro.fechaNacimiento(_fechaNacimiento),
+    () => ValidadoresRegistro.contrasena(_contrasena.text),
+    () => ValidadoresRegistro.confirmarContrasena(
+      _confirmar.text,
+      _contrasena.text,
+    ),
+  ];
 
   Future<void> _enviar() async {
     FocusScope.of(context).unfocus();
@@ -84,7 +84,9 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
       return;
     }
 
-    await ref.read(registroVistaModeloProvider.notifier).registrar(
+    await ref
+        .read(registroVistaModeloProvider.notifier)
+        .registrar(
           DatosRegistro(
             nombreCompleto: _nombre.text,
             nickname: _nickname.text,
@@ -108,19 +110,19 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
     if (elegida == null || !mounted) return;
     setState(() {
       _fechaNacimiento = elegida;
-      _fechaTexto.text =
-          MaterialLocalizations.of(context).formatMediumDate(elegida);
+      _fechaTexto.text = MaterialLocalizations.of(context)
+          .formatFullDate(elegida); // "sábado, 15 de noviembre de 2008"
     });
     _formKey.currentState?.validate();
   }
 
   String _mensaje(ErrorRegistro error) => switch (error) {
-        ErrorRegistro.correoDuplicado => 'Ya existe una cuenta con ese correo',
-        ErrorRegistro.nicknameDuplicado => 'Ese nickname ya está en uso',
-        ErrorRegistro.sinConexion =>
-          'Sin conexión. Revisa tu red e intenta de nuevo',
-        ErrorRegistro.servidor => 'Ocurrió un error. Intenta más tarde',
-      };
+    ErrorRegistro.correoDuplicado => 'Ya existe una cuenta con ese correo',
+    ErrorRegistro.nicknameDuplicado => 'Ese nickname ya está en uso',
+    ErrorRegistro.sinConexion =>
+      'Sin conexión. Revisa tu red e intenta de nuevo',
+    ErrorRegistro.servidor => 'Ocurrió un error. Intenta más tarde',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -142,9 +144,7 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
       body: Stack(
         children: [
           // Fondo fijo: no se desplaza con el formulario.
-          Positioned.fill(
-            child: Image.asset(_rutaFondo, fit: BoxFit.cover),
-          ),
+          Positioned.fill(child: Image.asset(_rutaFondo, fit: BoxFit.cover)),
           // Velo claro para que la tarjeta destaque sobre la imagen.
           Positioned.fill(
             child: ColoredBox(color: Colors.white.withValues(alpha: 0.25)),
@@ -226,7 +226,8 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
                                 decoration: const InputDecoration(
                                   hintText: 'nombre@correo.com',
                                 ),
-                                keyboardType: TextInputType.emailAddress, // CA-2
+                                keyboardType:
+                                    TextInputType.emailAddress, // CA-2
                                 autocorrect: false,
                                 textCapitalization: TextCapitalization.none,
                                 textInputAction: TextInputAction.next,
@@ -243,11 +244,15 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
                                 onTap: _elegirFecha,
                                 decoration: const InputDecoration(
                                   hintText: 'Selecciona una fecha',
-                                  suffixIcon:
-                                      Icon(Icons.calendar_today_outlined, size: 20),
+                                  suffixIcon: Icon(
+                                    Icons.calendar_today_outlined,
+                                    size: 20,
+                                  ),
                                 ),
-                                validator: (_) => ValidadoresRegistro
-                                    .fechaNacimiento(_fechaNacimiento),
+                                validator: (_) =>
+                                    ValidadoresRegistro.fechaNacimiento(
+                                      _fechaNacimiento,
+                                    ),
                               ),
                             ),
                             _CampoConEtiqueta(
@@ -267,9 +272,11 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
                                     tooltip: _ocultarContrasena
                                         ? 'Mostrar contraseña'
                                         : 'Ocultar contraseña',
-                                    icon: Icon(_ocultarContrasena
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined),
+                                    icon: Icon(
+                                      _ocultarContrasena
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                    ),
                                     onPressed: () => setState(
                                       () => _ocultarContrasena =
                                           !_ocultarContrasena,
@@ -279,7 +286,9 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
                                 validator: ValidadoresRegistro.contrasena,
                               ),
                             ),
-                            _ChecklistContrasena(controller: _contrasena), // CA-4
+                            _ChecklistContrasena(
+                              controller: _contrasena,
+                            ), // CA-4
                             const SizedBox(height: 16),
                             _CampoConEtiqueta(
                               etiqueta: 'Confirmar contraseña',
@@ -295,8 +304,11 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
                                 decoration: const InputDecoration(
                                   hintText: 'Confirmar contraseña',
                                 ),
-                                validator: (v) => ValidadoresRegistro
-                                    .confirmarContrasena(v, _contrasena.text),
+                                validator: (v) =>
+                                    ValidadoresRegistro.confirmarContrasena(
+                                      v,
+                                      _contrasena.text,
+                                    ),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -376,9 +388,9 @@ class _CampoConEtiqueta extends StatelessWidget {
           Text(
             etiqueta,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColores.texto,
-                  fontWeight: FontWeight.w500,
-                ),
+              color: AppColores.texto,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 6),
           child,
@@ -408,8 +420,9 @@ class _ChecklistContrasena extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final regla
-                in ValidadoresRegistro.reglasContrasena(valor.text).entries)
+            for (final regla in ValidadoresRegistro.reglasContrasena(
+              valor.text,
+            ).entries)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
@@ -431,8 +444,9 @@ class _ChecklistContrasena extends StatelessWidget {
                         color: regla.value
                             ? AppColores.texto
                             : AppColores.sobreSecundario,
-                        fontWeight:
-                            regla.value ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: regla.value
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ],

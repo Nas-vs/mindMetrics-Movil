@@ -15,7 +15,11 @@ import 'package:app_bienestar/features/onboarding/games/presentation/views/games
 import 'package:app_bienestar/features/onboarding/home/presentation/views/home_view.dart';
 import 'package:app_bienestar/features/onboarding/profile/presentation/views/profile_view.dart';
 import 'package:app_bienestar/features/onboarding/shell/presentation/widgets/floating_nav_bar.dart';
-import 'package:app_bienestar/features/onboarding/survey/presentation/views/daily_survey_view.dart';
+import 'package:app_bienestar/features/animo/data/registro_animo_repositorio.dart';
+import 'package:app_bienestar/features/animo/presentation/registro_animo_pagina.dart';
+
+import '../../features/animo/fakes_animo.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +45,11 @@ Future<GoRouter> montarApp(
   );
   await tester.pumpWidget(
     ProviderScope(
+      overrides: [
+        registroAnimoRepositorioProvider.overrideWithValue(
+          RepositorioAnimoFalso(),
+        ),
+      ],
       child: MaterialApp.router(
         routerConfig: router,
         // La fuente de pruebas de Flutter dibuja cada letra como un cuadrado
@@ -69,7 +78,9 @@ String ubicacion(GoRouter router) =>
 
 void main() {
   group('CA-1: barra visible solo en Inicio, Juegos y Perfil', () {
-    testWidgets('con sesión, la app abre en /inicio con la barra', (tester) async {
+    testWidgets('con sesión, la app abre en /inicio con la barra', (
+      tester,
+    ) async {
       final router = await montarApp(tester);
 
       expect(ubicacion(router), Rutas.inicio);
@@ -77,7 +88,9 @@ void main() {
       expect(barra, findsOneWidget);
     });
 
-    testWidgets('cada pestaña navega a su ruta y la barra se mantiene', (tester) async {
+    testWidgets('cada pestaña navega a su ruta y la barra se mantiene', (
+      tester,
+    ) async {
       final router = await montarApp(tester);
 
       await tester.tap(pestana(1));
@@ -114,25 +127,28 @@ void main() {
       expect(barra, findsOneWidget);
     });
 
-    testWidgets('en una pantalla de profundidad (encuesta) y vuelve al regresar', (tester) async {
-      final router = await montarApp(tester);
+    testWidgets(
+      'en una pantalla de profundidad (encuesta) y vuelve al regresar',
+      (tester) async {
+        final router = await montarApp(tester);
 
-      // Botón (+) del saludo. `context.push` apila la pantalla sin cambiar
-      // la URL (go_router: optionURLReflectsImperativeAPIs = false), por eso
-      // se verifica la pantalla visible y no la ubicación.
-      await tester.tap(find.byIcon(Icons.add_rounded));
-      await tester.pumpAndSettle();
-      expect(find.byType(DailySurveyView), findsOneWidget);
-      expect(barra, findsNothing);
+        // Botón (+) del saludo. `context.push` apila la pantalla sin cambiar
+        // la URL (go_router: optionURLReflectsImperativeAPIs = false), por eso
+        // se verifica la pantalla visible y no la ubicación.
+        await tester.tap(find.byIcon(Icons.add_rounded));
+        await tester.pumpAndSettle();
+        expect(find.byType(RegistroAnimoPagina), findsOneWidget);
+        expect(barra, findsNothing);
 
-      // Flecha de regreso de la encuesta
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
-      await tester.pumpAndSettle();
-      expect(find.byType(DailySurveyView), findsNothing);
-      expect(find.byType(HomeView), findsOneWidget);
-      expect(ubicacion(router), Rutas.inicio);
-      expect(barra, findsOneWidget);
-    });
+        // Flecha de regreso de RF-08 (FondoMindMetrics)
+        await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+        await tester.pumpAndSettle();
+        expect(find.byType(RegistroAnimoPagina), findsNothing);
+        expect(find.byType(HomeView), findsOneWidget);
+        expect(ubicacion(router), Rutas.inicio);
+        expect(barra, findsOneWidget);
+      },
+    );
   });
 
   group('Protección de rutas por sesión', () {
@@ -144,7 +160,9 @@ void main() {
       expect(barra, findsNothing);
     });
 
-    testWidgets('sin sesión, una ruta privada redirige a /login', (tester) async {
+    testWidgets('sin sesión, una ruta privada redirige a /login', (
+      tester,
+    ) async {
       final router = await montarApp(tester, sesion: false);
 
       router.go(Rutas.perfil);
@@ -195,9 +213,19 @@ void main() {
 
   group('redirigirPorSesion · encuesta inicial pendiente (avatar)', () {
     test('al entrar (/login) o en rutas privadas → /avatar', () {
-      for (final ruta in [Rutas.login, Rutas.inicio, Rutas.juegos, Rutas.perfil, Rutas.encuesta]) {
+      for (final ruta in [
+        Rutas.login,
+        Rutas.inicio,
+        Rutas.juegos,
+        Rutas.perfil,
+        Rutas.encuesta,
+      ]) {
         expect(
-          redirigirPorSesion(ruta, haySesion: true, encuestaInicialPendiente: true),
+          redirigirPorSesion(
+            ruta,
+            haySesion: true,
+            encuestaInicialPendiente: true,
+          ),
           Rutas.avatar,
           reason: ruta,
         );
@@ -205,29 +233,96 @@ void main() {
     });
 
     test('estando en /avatar no se redirige (sin bucle)', () {
-      expect(redirigirPorSesion(Rutas.avatar, haySesion: true, encuestaInicialPendiente: true), isNull);
+      expect(
+        redirigirPorSesion(
+          Rutas.avatar,
+          haySesion: true,
+          encuestaInicialPendiente: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('el formulario de la web también se permite (es la otra opción)', () {
+      expect(
+        redirigirPorSesion(
+          Rutas.formularioInicial,
+          haySesion: true,
+          encuestaInicialPendiente: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('es obligatoria: ninguna otra pantalla privada se abre', () {
+      for (final ruta in [
+        Rutas.cuestionarios,
+        Rutas.calendario,
+        Rutas.actividades,
+        Rutas.habitos,
+        Rutas.citas,
+        Rutas.recordatorio,
+        Rutas.cambiarContrasena,
+      ]) {
+        expect(
+          redirigirPorSesion(
+            ruta,
+            haySesion: true,
+            encuestaInicialPendiente: true,
+          ),
+          Rutas.avatar,
+          reason: ruta,
+        );
+      }
     });
 
     test('no interrumpe registro ni verificación (rutas públicas)', () {
-      expect(redirigirPorSesion(Rutas.verificacion, haySesion: true, encuestaInicialPendiente: true), isNull);
-      expect(redirigirPorSesion(Rutas.registro, haySesion: true, encuestaInicialPendiente: true), isNull);
+      expect(
+        redirigirPorSesion(
+          Rutas.verificacion,
+          haySesion: true,
+          encuestaInicialPendiente: true,
+        ),
+        isNull,
+      );
+      expect(
+        redirigirPorSesion(
+          Rutas.registro,
+          haySesion: true,
+          encuestaInicialPendiente: true,
+        ),
+        isNull,
+      );
     });
 
     test('la recuperación de contraseña tiene prioridad', () {
       expect(
-        redirigirPorSesion(Rutas.inicio, haySesion: true, recuperando: true, encuestaInicialPendiente: true),
+        redirigirPorSesion(
+          Rutas.inicio,
+          haySesion: true,
+          recuperando: true,
+          encuestaInicialPendiente: true,
+        ),
         Rutas.restablecerContrasena,
       );
     });
 
     test('sin sesión manda el login, aunque estuviera pendiente', () {
-      expect(redirigirPorSesion(Rutas.inicio, haySesion: false, encuestaInicialPendiente: true), Rutas.login);
+      expect(
+        redirigirPorSesion(
+          Rutas.inicio,
+          haySesion: false,
+          encuestaInicialPendiente: true,
+        ),
+        Rutas.login,
+      );
     });
   });
 
   group('RF-06 recuperar contraseña', () {
-    testWidgets('"¿Olvidó su contraseña?" abre /recuperar-contrasena',
-        (tester) async {
+    testWidgets('"¿Olvidó su contraseña?" abre /recuperar-contrasena', (
+      tester,
+    ) async {
       final router = await montarApp(tester, sesion: false);
 
       await tester.tap(find.text('¿Olvidó su contraseña?'));
@@ -236,8 +331,9 @@ void main() {
       expect(find.byType(RecuperarContrasenaPagina), findsOneWidget);
     });
 
-    testWidgets('el enlace del correo lleva a /restablecer-contrasena',
-        (tester) async {
+    testWidgets('el enlace del correo lleva a /restablecer-contrasena', (
+      tester,
+    ) async {
       final eventos = StreamController<AuthState>();
       addTearDown(eventos.close);
       final sesion = ValueNotifier<bool>(false);
@@ -268,38 +364,51 @@ void main() {
       expect(ubicacion(router), Rutas.login);
     });
 
-    testWidgets('enlace vencido muestra el aviso en /recuperar-contrasena (CA-7)',
-        (tester) async {
-      final eventos = StreamController<AuthState>();
-      addTearDown(eventos.close);
-      final recuperacion = EstadoRecuperacion(eventos.stream);
-      final router = await montarApp(
-        tester,
-        sesion: false,
-        recuperacion: recuperacion,
-      );
+    testWidgets(
+      'enlace vencido muestra el aviso en /recuperar-contrasena (CA-7)',
+      (tester) async {
+        final eventos = StreamController<AuthState>();
+        addTearDown(eventos.close);
+        final recuperacion = EstadoRecuperacion(eventos.stream);
+        final router = await montarApp(
+          tester,
+          sesion: false,
+          recuperacion: recuperacion,
+        );
 
-      eventos.addError(
-        const AuthException('Email link is invalid or has expired',
-            statusCode: 'otp_expired', code: 'access_denied'),
-      );
-      await tester.pumpAndSettle();
-      expect(ubicacion(router), Rutas.recuperarContrasena);
-      expect(find.textContaining('Este enlace ya no es válido'), findsOneWidget);
-      expect(find.text('Solicitar uno nuevo'), findsOneWidget);
-      // La pantalla ya mostró el aviso: el router no vuelve a forzarlo.
-      expect(recuperacion.enlaceInvalido, isFalse);
-    });
+        eventos.addError(
+          const AuthException(
+            'Email link is invalid or has expired',
+            statusCode: 'otp_expired',
+            code: 'access_denied',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(ubicacion(router), Rutas.recuperarContrasena);
+        expect(
+          find.textContaining('Este enlace ya no es válido'),
+          findsOneWidget,
+        );
+        expect(find.text('Solicitar uno nuevo'), findsOneWidget);
+        // La pantalla ya mostró el aviso: el router no vuelve a forzarlo.
+        expect(recuperacion.enlaceInvalido, isFalse);
+      },
+    );
   });
 
   group('redirigirPorSesion · RF-06', () {
     test('/recuperar-contrasena es pública', () {
-      expect(redirigirPorSesion(Rutas.recuperarContrasena, haySesion: false), isNull);
+      expect(
+        redirigirPorSesion(Rutas.recuperarContrasena, haySesion: false),
+        isNull,
+      );
     });
 
     test('/restablecer-contrasena sin sesión → /login', () {
-      expect(redirigirPorSesion(Rutas.restablecerContrasena, haySesion: false),
-          Rutas.login);
+      expect(
+        redirigirPorSesion(Rutas.restablecerContrasena, haySesion: false),
+        Rutas.login,
+      );
     });
 
     test('recuperando, todo lleva a /restablecer-contrasena', () {
@@ -310,8 +419,11 @@ void main() {
         );
       }
       expect(
-        redirigirPorSesion(Rutas.restablecerContrasena,
-            haySesion: true, recuperando: true),
+        redirigirPorSesion(
+          Rutas.restablecerContrasena,
+          haySesion: true,
+          recuperando: true,
+        ),
         isNull,
       );
     });
@@ -328,7 +440,11 @@ void main() {
     test('reconoce los errores del enlace del correo', () {
       expect(
         EstadoRecuperacion.esErrorDeEnlace(
-          const AuthException('x', statusCode: 'otp_expired', code: 'access_denied'),
+          const AuthException(
+            'x',
+            statusCode: 'otp_expired',
+            code: 'access_denied',
+          ),
         ),
         isTrue,
       );

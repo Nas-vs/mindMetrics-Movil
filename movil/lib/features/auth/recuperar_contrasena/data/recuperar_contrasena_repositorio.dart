@@ -124,5 +124,5 @@ class RecuperarContrasenaRepositorio {
 /// En las pruebas se reemplaza por un fake con `overrideWithValue(...)`.
 final recuperarContrasenaRepositorioProvider =
     Provider<RecuperarContrasenaRepositorio>(
-  (ref) => RecuperarContrasenaRepositorio(Supabase.instance.client),
-);
+      (ref) => RecuperarContrasenaRepositorio(Supabase.instance.client),
+    );

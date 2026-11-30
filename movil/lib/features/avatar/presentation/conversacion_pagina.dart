@@ -10,6 +10,7 @@ import 'avatar_controlador.dart';
 import 'consentimiento_voz.dart';
 import 'conversacion_controlador.dart';
 import 'conversacion_vista.dart';
+import 'elegir_personaje.dart';
 
 /// Cómo terminó la conversación. Se entrega a [ConversacionPagina.alSalir]
 /// o, si no se da, se devuelve con `Navigator.pop`.
@@ -36,7 +37,12 @@ class ConversacionPagina extends StatefulWidget {
     this.alTerminar,
     this.apodo,
     this.alSalir,
+    this.preguntarPersonaje = false,
   });
+
+  /// Si es true, antes de empezar deja elegir la mascota (Nimbus o Plip) y
+  /// recuerda la elección. La app lo activa; las pruebas usan [personaje].
+  final bool preguntarPersonaje;
 
   final PersonajeAvatar personaje;
   final GuionRepositorio repositorioGuion;
@@ -69,9 +75,18 @@ Future<(ServicioVoz?, String?)> vozDelDispositivo() async {
     final voz = VozDispositivo();
     return switch (await voz.preparar()) {
       DisponibilidadVoz.lista => (voz, null),
-      DisponibilidadVoz.sinPermiso => (null, 'Sin permiso de micrófono: seguimos escribiendo.'),
-      DisponibilidadVoz.sinReconocedor => (null, 'Este dispositivo no reconoce voz: seguimos escribiendo.'),
-      DisponibilidadVoz.sinEspanol => (null, 'No hay voz en español instalada: seguimos escribiendo.'),
+      DisponibilidadVoz.sinPermiso => (
+        null,
+        'Sin permiso de micrófono: seguimos escribiendo.',
+      ),
+      DisponibilidadVoz.sinReconocedor => (
+        null,
+        'Este dispositivo no reconoce voz: seguimos escribiendo.',
+      ),
+      DisponibilidadVoz.sinEspanol => (
+        null,
+        'No hay voz en español instalada: seguimos escribiendo.',
+      ),
     };
   } catch (_) {
     return (null, 'La voz no está disponible aquí: seguimos escribiendo.');
@@ -80,6 +95,7 @@ Future<(ServicioVoz?, String?)> vozDelDispositivo() async {
 
 class _ConversacionPaginaState extends State<ConversacionPagina> {
   final _avatar = AvatarControlador();
+  late PersonajeAvatar _personaje = widget.personaje;
   ConversacionControlador? _conversacion;
   String? _errorCarga;
 
@@ -99,10 +115,28 @@ class _ConversacionPaginaState extends State<ConversacionPagina> {
     }
     if (!mounted) return;
 
+    if (widget.preguntarPersonaje) {
+      final actual = await PreferenciaPersonaje.leer();
+      if (!mounted) return;
+      final elegido = await elegirPersonaje(context, actual: actual);
+      if (!mounted) return;
+      if (elegido == null) {
+        _salir(ResultadoConversacion.cancelada);
+        return;
+      }
+      await PreferenciaPersonaje.guardar(elegido);
+      if (!mounted) return;
+      setState(() => _personaje = elegido);
+    }
+
     final modo = await (widget.elegirModo ?? _hojaConsentimiento)(context);
     if (!mounted) return;
     if (modo == null || modo == ModoConversacion.formulario) {
-      _salir(modo == null ? ResultadoConversacion.cancelada : ResultadoConversacion.formulario);
+      _salir(
+        modo == null
+            ? ResultadoConversacion.cancelada
+            : ResultadoConversacion.formulario,
+      );
       return;
     }
 
@@ -113,7 +147,8 @@ class _ConversacionPaginaState extends State<ConversacionPagina> {
       if (vozLista != null) {
         voz = vozLista;
       } else if (aviso != null) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(aviso)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(aviso)));
       }
     }
 
@@ -121,7 +156,7 @@ class _ConversacionPaginaState extends State<ConversacionPagina> {
       guion: guion,
       voz: voz,
       avatar: _avatar,
-      mascota: widget.personaje.nombre,
+      mascota: _personaje.nombre,
       apodo: widget.apodo,
       guardar: widget.guardar ?? EvaluacionVozRepositorio().guardar,
     )..addListener(_alCambiar);
@@ -130,7 +165,7 @@ class _ConversacionPaginaState extends State<ConversacionPagina> {
   }
 
   Future<ModoConversacion?> _hojaConsentimiento(BuildContext context) =>
-      pedirModoConversacion(context, mascota: widget.personaje.nombre);
+      pedirModoConversacion(context, mascota: _personaje.nombre);
 
   void _alCambiar() {
     if (_conversacion?.estado == EstadoConversacion.formulario) {
@@ -162,36 +197,43 @@ class _ConversacionPaginaState extends State<ConversacionPagina> {
   Widget build(BuildContext context) {
     final c = _conversacion;
     return Scaffold(
-      appBar: AppBar(title: Text('Conversa con ${widget.personaje.nombre}')),
+      appBar: AppBar(title: Text('Conversa con ${_personaje.nombre}')),
       body: _errorCarga != null
-          ? Center(child: Text('No se pudo cargar la conversación.\n$_errorCarga', textAlign: TextAlign.center))
+          ? Center(
+              child: Text(
+                'No se pudo cargar la conversación.\n$_errorCarga',
+                textAlign: TextAlign.center,
+              ),
+            )
           : c == null
-              ? const Center(child: CircularProgressIndicator())
-              : ConversacionVista(
-                  conversacion: c,
-                  avatar: _avatar,
-                  personaje: widget.personaje,
-                  alTerminar: widget.alTerminar ?? _terminado,
-                ),
+          ? const Center(child: CircularProgressIndicator())
+          : ConversacionVista(
+              conversacion: c,
+              avatar: _avatar,
+              personaje: _personaje,
+              alTerminar: widget.alTerminar ?? _terminado,
+            ),
     );
   }
 
   Widget _terminado(BuildContext context) => Card(
-        key: const ValueKey('terminado'),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text('¡Listo! Tus respuestas quedaron guardadas. '
-                  'En unos segundos se calcula tu nivel.'),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => _salir(ResultadoConversacion.guardada),
-                child: const Text('Continuar'),
-              ),
-            ],
+    key: const ValueKey('terminado'),
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            '¡Listo! Tus respuestas quedaron guardadas. '
+            'En unos segundos se calcula tu nivel.',
           ),
-        ),
-      );
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () => _salir(ResultadoConversacion.guardada),
+            child: const Text('Continuar'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

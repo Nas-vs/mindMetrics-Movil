@@ -16,7 +16,10 @@ void main() {
 
   group('normalizar', () {
     test('quita tildes, signos y deja la coma decimal como punto', () {
-      expect(normalizar('¿Sí? Duermo 6,5 HORAS… ¡Ñandú!'), 'si duermo 6.5 horas nandu');
+      expect(
+        normalizar('¿Sí? Duermo 6,5 HORAS… ¡Ñandú!'),
+        'si duermo 6.5 horas nandu',
+      );
     });
     test('contiene compara palabras completas', () {
       expect(contiene('siempre', 'si'), isFalse);
@@ -49,15 +52,23 @@ void main() {
   });
 
   group('casos compartidos (casos_extractor.json)', () {
-    final casos = (cargarCasos('casos_extractor.json')['casos'] as List).cast<Map<String, dynamic>>();
+    final casos = (cargarCasos('casos_extractor.json')['casos'] as List)
+        .cast<Map<String, dynamic>>();
     for (final c in casos) {
       test('${c['campo']}: "${c['texto']}"', () {
-        final ex = extraer(c['texto'] as String, pregunta(guion, c['campo'] as String));
+        final ex = extraer(
+          c['texto'] as String,
+          pregunta(guion, c['campo'] as String),
+        );
         expect(ex.motivo, _motivos[c['motivo']], reason: 'motivo');
         if (c['motivo'] == 'ok') {
           expect(ex.valor, c['valor'], reason: 'valor');
           expect(ex.valor is bool, c['valor'] is bool, reason: 'tipo');
-          expect(ex.confianza < guion.umbralConfirmacion, c['confirma'], reason: 'reconfirmar');
+          expect(
+            ex.confianza < guion.umbralConfirmacion,
+            c['confirma'],
+            reason: 'reconfirmar',
+          );
         }
       });
     }

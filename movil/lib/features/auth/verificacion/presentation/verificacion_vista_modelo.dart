@@ -53,7 +53,10 @@ class VerificacionVistaModelo extends Notifier<VerificacionEstado> {
       state.segundosParaReenviar == 0 &&
       state.reenviosUsados < maxReenvios;
 
-  Future<void> verificar(ArgumentosVerificacion argumentos, String codigo) async {
+  Future<void> verificar(
+    ArgumentosVerificacion argumentos,
+    String codigo,
+  ) async {
     if (state.cargando || state.exito || state.descartada) return;
     if (codigo.length != 6) return;
 
@@ -113,5 +116,5 @@ class VerificacionVistaModelo extends Notifier<VerificacionEstado> {
 /// autoDispose: el estado (y el temporizador) se descartan al salir.
 final verificacionVistaModeloProvider =
     NotifierProvider.autoDispose<VerificacionVistaModelo, VerificacionEstado>(
-  VerificacionVistaModelo.new,
-);
+      VerificacionVistaModelo.new,
+    );

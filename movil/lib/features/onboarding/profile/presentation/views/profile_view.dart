@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../../core/router/rutas.dart';
 
 import '../../../../auth/registro/domain/validadores_registro.dart';
 import '../../../core/constants/app_colors.dart';
@@ -183,6 +186,43 @@ class _ContenidoPerfil extends StatelessWidget {
               ),
             ),
             onPressed: () => _abrirHojaEdicion(context, viewModel),
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // RF-24 y RF-25: seguridad de la cuenta
+        // Material (no Container): los ListTile necesitan un Material como
+        // fondo para pintar su color y el efecto al tocar.
+        Material(
+          color: AppColors.cardSolid,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(
+                  Icons.lock_reset_rounded,
+                  color: AppColors.primaryTeal,
+                ),
+                title: const Text('Cambiar contraseña'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Rutas.cambiarContrasena),
+              ),
+              const Divider(height: 1, color: Colors.black12),
+              ListTile(
+                leading: const Icon(
+                  Icons.person_remove_outlined,
+                  color: Color(0xFFB91C1C),
+                ),
+                title: const Text(
+                  'Eliminar cuenta',
+                  style: TextStyle(color: Color(0xFFB91C1C)),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Rutas.eliminarCuenta),
+              ),
+            ],
           ),
         ),
       ],

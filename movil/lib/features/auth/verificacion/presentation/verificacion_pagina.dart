@@ -54,7 +54,10 @@ class _VerificacionPaginaState extends ConsumerState<VerificacionPagina>
       ..showSnackBar(SnackBar(content: Text(texto)));
   }
 
-  void _alCambiarEstado(VerificacionEstado? anterior, VerificacionEstado nuevo) {
+  void _alCambiarEstado(
+    VerificacionEstado? anterior,
+    VerificacionEstado nuevo,
+  ) {
     if (nuevo.exito) {
       // CA-8: `go` reemplaza la pila; "Atrás" no vuelve al código.
       context.go(Rutas.inicio);
@@ -64,10 +67,7 @@ class _VerificacionPaginaState extends ConsumerState<VerificacionPagina>
     if (nuevo.descartada) {
       // CA-7: no hay tokens que borrar, porque la sesión solo se crea al
       // verificar el código; se vuelve al inicio de sesión con el aviso.
-      context.go(
-        Rutas.login,
-        extra: 'Por seguridad, vuelve a iniciar sesión',
-      );
+      context.go(Rutas.login, extra: 'Por seguridad, vuelve a iniciar sesión');
       return;
     }
 
@@ -178,7 +178,13 @@ class _VerificacionPaginaState extends ConsumerState<VerificacionPagina>
             ),
           ),
           const SizedBox(height: 8),
-          Center(child: _Reenviar(estado: estado, vm: _vm, argumentos: widget.argumentos)),
+          Center(
+            child: _Reenviar(
+              estado: estado,
+              vm: _vm,
+              argumentos: widget.argumentos,
+            ),
+          ),
         ],
       ),
     );
@@ -269,7 +275,8 @@ class _CampoCodigo extends StatelessWidget {
                     Expanded(
                       child: _Casilla(
                         digito: i < texto.length ? texto[i] : '',
-                        activa: focusNode.hasFocus &&
+                        activa:
+                            focusNode.hasFocus &&
                             (i == texto.length ||
                                 (texto.length == _largo && i == _largo - 1)),
                         conError: conError,
@@ -331,8 +338,8 @@ class _Casilla extends StatelessWidget {
     final colorBorde = conError
         ? AppColores.destructivo
         : activa
-            ? AppColores.primario
-            : Colors.transparent;
+        ? AppColores.primario
+        : Colors.transparent;
 
     return AspectRatio(
       aspectRatio: 0.85,

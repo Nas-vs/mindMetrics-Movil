@@ -14,7 +14,7 @@ import '../domain/estado_avatar.dart';
 /// ```
 class AvatarControlador extends ChangeNotifier {
   AvatarControlador({EstadoAvatar inicial = EstadoAvatar.inicial})
-      : _estado = inicial;
+    : _estado = inicial;
 
   EstadoAvatar _estado;
   EstadoAvatar get estado => _estado;

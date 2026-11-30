@@ -91,9 +91,9 @@ class _RecuperarContrasenaPaginaState
         case ErrorRecuperacion.sinConexion:
           _mostrarAviso('Sin conexión. Revisa tu internet e intenta de nuevo');
         case ErrorRecuperacion.servidor ||
-              ErrorRecuperacion.mismaContrasena ||
-              ErrorRecuperacion.contrasenaDebil ||
-              ErrorRecuperacion.sesionVencida:
+            ErrorRecuperacion.mismaContrasena ||
+            ErrorRecuperacion.contrasenaDebil ||
+            ErrorRecuperacion.sesionVencida:
           _mostrarAviso('Algo salió mal, intenta más tarde');
         case null:
           break;
@@ -133,8 +133,9 @@ class _RecuperarContrasenaPaginaState
               child: TextFormField(
                 controller: _correo,
                 enabled: !estado.cargando,
-                decoration:
-                    const InputDecoration(hintText: 'correo@dominio.com'),
+                decoration: const InputDecoration(
+                  hintText: 'correo@dominio.com',
+                ),
                 keyboardType: TextInputType.emailAddress,
                 autocorrect: false,
                 enableSuggestions: false,
@@ -150,13 +151,16 @@ class _RecuperarContrasenaPaginaState
                 EnlaceAuth(
                   texto: 'Cancelar',
                   secundario: true,
-                  onPressed:
-                      estado.cargando ? null : () => context.go(Rutas.login),
+                  onPressed: estado.cargando
+                      ? null
+                      : () => context.go(Rutas.login),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: BotonConLogo(
-                    texto: _enlaceInvalido ? 'Solicitar uno nuevo' : 'Restablecer',
+                    texto: _enlaceInvalido
+                        ? 'Solicitar uno nuevo'
+                        : 'Restablecer',
                     logoAntes: true,
                     cargando: estado.cargando,
                     onPressed: _enviar,
@@ -202,7 +206,9 @@ class _AvisoEnlaceInvalido extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColores.destructivo.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(AppMedidas.radio),
-          border: Border.all(color: AppColores.destructivo.withValues(alpha: 0.4)),
+          border: Border.all(
+            color: AppColores.destructivo.withValues(alpha: 0.4),
+          ),
         ),
         child: const Row(
           children: [

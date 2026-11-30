@@ -7,9 +7,9 @@ import 'conversacion_demo_pagina.dart';
 ///
 ///   flutter run -t lib/features/avatar/demo/conversacion_demo_main.dart
 void main() => runApp(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTema.claro(),
-        home: const ConversacionDemoPagina(),
-      ),
-    );
+  MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTema.claro(),
+    home: const ConversacionDemoPagina(),
+  ),
+);

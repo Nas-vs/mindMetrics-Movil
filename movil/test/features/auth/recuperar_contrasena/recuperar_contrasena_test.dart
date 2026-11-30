@@ -47,7 +47,8 @@ void main() {
       final repo = RepositorioFalso();
       final c = crearContenedor(repo);
 
-      await c.read(recuperarContrasenaVistaModeloProvider.notifier)
+      await c
+          .read(recuperarContrasenaVistaModeloProvider.notifier)
           .solicitarEnlace('ana@prueba.co');
 
       expect(repo.correos, ['ana@prueba.co']);
@@ -60,7 +61,8 @@ void main() {
       final repo = RepositorioFalso()..error = ErrorRecuperacion.sinConexion;
       final c = crearContenedor(repo);
 
-      await c.read(recuperarContrasenaVistaModeloProvider.notifier)
+      await c
+          .read(recuperarContrasenaVistaModeloProvider.notifier)
           .solicitarEnlace('ana@prueba.co');
 
       final estado = c.read(recuperarContrasenaVistaModeloProvider);
@@ -95,7 +97,8 @@ void main() {
     });
 
     test('misma contraseña → false y error de dominio', () async {
-      final repo = RepositorioFalso()..error = ErrorRecuperacion.mismaContrasena;
+      final repo = RepositorioFalso()
+        ..error = ErrorRecuperacion.mismaContrasena;
       final c = crearContenedor(repo);
 
       final cambio = await c
@@ -112,7 +115,9 @@ void main() {
       final repo = RepositorioFalso();
       final c = crearContenedor(repo);
 
-      await c.read(restablecerContrasenaVistaModeloProvider.notifier).cancelar();
+      await c
+          .read(restablecerContrasenaVistaModeloProvider.notifier)
+          .cancelar();
       expect(repo.cancelaciones, 1);
     });
   });

@@ -22,6 +22,9 @@ enum ResultadoInicioSesion {
 enum ErrorInicioSesion {
   credencialesInvalidas,
   bloqueado,
+
+  /// RF-25: la cuenta pidió eliminarse y está desactivada hasta la purga.
+  cuentaDesactivada,
   demasiadosCorreos,
   sinConexion,
   servidor,
@@ -42,7 +45,8 @@ class InicioSesionExcepcion implements Exception {
 ///   200 {requiere_2fa: false, sesion: {...}} → celular conocido
 ///   200 {requiere_2fa: true}                 → código enviado al correo
 ///   401 credenciales_invalidas · 403 correo_no_verificado
-///   423 bloqueado · 429 demasiados_correos · 400/500 servidor
+///   410 cuenta_desactivada (RF-25) · 423 bloqueado · 429 demasiados_correos
+///   400/500 servidor
 class InicioSesionRepositorio {
   InicioSesionRepositorio(this._cliente, this._dispositivo);
 
@@ -96,7 +100,9 @@ class InicioSesionRepositorio {
       throw const InicioSesionExcepcion(ErrorInicioSesion.sinConexion);
     } catch (e) {
       throw InicioSesionExcepcion(
-        _esErrorDeRed(e) ? ErrorInicioSesion.sinConexion : ErrorInicioSesion.servidor,
+        _esErrorDeRed(e)
+            ? ErrorInicioSesion.sinConexion
+            : ErrorInicioSesion.servidor,
       );
     }
   }
@@ -104,7 +110,11 @@ class InicioSesionRepositorio {
   Future<ResultadoInicioSesion> _manejarError(int estado, String correo) async {
     switch (estado) {
       case 401:
-        throw const InicioSesionExcepcion(ErrorInicioSesion.credencialesInvalidas);
+        throw const InicioSesionExcepcion(
+          ErrorInicioSesion.credencialesInvalidas,
+        );
+      case 410:
+        throw const InicioSesionExcepcion(ErrorInicioSesion.cuentaDesactivada);
       case 423:
         throw const InicioSesionExcepcion(ErrorInicioSesion.bloqueado);
       case 429:

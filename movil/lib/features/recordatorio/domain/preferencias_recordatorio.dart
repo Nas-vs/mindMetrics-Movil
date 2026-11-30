@@ -45,12 +45,12 @@ class PreferenciasRecordatorio {
   }
 
   Map<String, Object> toJson() => {
-        'activo': activo,
-        'hora': hora,
-        'minuto': minuto,
-        'beneficio_explicado': beneficioExplicado,
-        'ultimo_dia_registrado': ?ultimoDiaRegistrado,
-      };
+    'activo': activo,
+    'hora': hora,
+    'minuto': minuto,
+    'beneficio_explicado': beneficioExplicado,
+    'ultimo_dia_registrado': ?ultimoDiaRegistrado,
+  };
 
   factory PreferenciasRecordatorio.fromJson(Map<String, dynamic> json) {
     return PreferenciasRecordatorio(

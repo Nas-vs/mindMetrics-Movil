@@ -2,11 +2,7 @@ import '../data/registro_repositorio.dart';
 
 /// Estado inmutable de la pantalla de registro.
 class RegistroEstado {
-  const RegistroEstado({
-    this.cargando = false,
-    this.exito = false,
-    this.error,
-  });
+  const RegistroEstado({this.cargando = false, this.exito = false, this.error});
 
   /// true mientras se espera la respuesta del servidor (CA-7).
   final bool cargando;
