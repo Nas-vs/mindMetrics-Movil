@@ -115,6 +115,14 @@ class _InicioSesionPaginaState extends ConsumerState<InicioSesionPagina> {
           () => _errorFormulario =
               'Demasiados intentos. Intenta de nuevo en 15 minutos',
         );
+      case ErrorInicioSesion.cuentaDesactivada:
+        // RF-25: pidió eliminar la cuenta; no se puede volver a entrar.
+        _contrasena.clear();
+        setState(
+          () => _errorFormulario =
+              'Esta cuenta fue desactivada porque pediste eliminarla. '
+              'Se borrará definitivamente 30 días después de la solicitud',
+        );
       case ErrorInicioSesion.demasiadosCorreos:
         _mostrarAviso(
           'Ya te enviamos un código hace poco. Espera un momento e intenta de nuevo',

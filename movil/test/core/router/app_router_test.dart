@@ -243,6 +243,39 @@ void main() {
       );
     });
 
+    test('el formulario de la web también se permite (es la otra opción)', () {
+      expect(
+        redirigirPorSesion(
+          Rutas.formularioInicial,
+          haySesion: true,
+          encuestaInicialPendiente: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('es obligatoria: ninguna otra pantalla privada se abre', () {
+      for (final ruta in [
+        Rutas.cuestionarios,
+        Rutas.calendario,
+        Rutas.actividades,
+        Rutas.habitos,
+        Rutas.citas,
+        Rutas.recordatorio,
+        Rutas.cambiarContrasena,
+      ]) {
+        expect(
+          redirigirPorSesion(
+            ruta,
+            haySesion: true,
+            encuestaInicialPendiente: true,
+          ),
+          Rutas.avatar,
+          reason: ruta,
+        );
+      }
+    });
+
     test('no interrumpe registro ni verificación (rutas públicas)', () {
       expect(
         redirigirPorSesion(

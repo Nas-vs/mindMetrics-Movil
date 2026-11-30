@@ -44,14 +44,21 @@ class Juego {
   final Color colorFondo;
   final bool recomendado;
 
-  /// Permite crear una copia marcando si es el recomendado del día (CA-3).
-  Juego copyWith({bool? recomendado}) {
+  /// Copia con cambios: el recomendado del día (CA-3) o los textos que
+  /// llegan del catálogo de la base (RF-14 back).
+  Juego copyWith({
+    String? nombre,
+    String? descripcionCorta,
+    String? duracionAproximada,
+    ObjetivoJuego? objetivo,
+    bool? recomendado,
+  }) {
     return Juego(
       id: id,
-      nombre: nombre,
-      descripcionCorta: descripcionCorta,
-      duracionAproximada: duracionAproximada,
-      objetivo: objetivo,
+      nombre: nombre ?? this.nombre,
+      descripcionCorta: descripcionCorta ?? this.descripcionCorta,
+      duracionAproximada: duracionAproximada ?? this.duracionAproximada,
+      objetivo: objetivo ?? this.objetivo,
       icono: icono,
       colorFondo: colorFondo,
       recomendado: recomendado ?? this.recomendado,

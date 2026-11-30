@@ -282,6 +282,19 @@ void main() {
       expect(j.detalle(), {'rondas': 3, 'aciertos': 6});
     });
 
+    test('terminar a mitad de una ronda cuenta esa ronda (el back exige aciertos ≤ rondas × 2)', () {
+      final j = PensarDistintoJuego(rondas: 5, azar: Random(4));
+      expect(j.detalle(), {'rondas': 0, 'aciertos': 0}, reason: 'sin jugar');
+      j.elegirDistorsion(j.actual.distorsion);
+      j.elegirAlternativa(
+        j.actual.alternativas.indexWhere((a) => a.equilibrada),
+      );
+      // Sale con "Terminar" sin pasar a la siguiente situación.
+      final d = j.detalle();
+      expect(d, {'rondas': 1, 'aciertos': 2});
+      expect((d['aciertos']! as int) <= (d['rondas']! as int) * 2, isTrue);
+    });
+
     test('equivocarse no suma pero deja seguir', () {
       final j = PensarDistintoJuego(rondas: 1, azar: Random(3));
       final mala = Distorsion.values.firstWhere(

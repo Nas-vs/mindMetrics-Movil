@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -37,7 +38,7 @@ String get _supabaseUrl {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(url: _supabaseUrl, anonKey: _anonKey);
+  await Supabase.initialize(url: _supabaseUrl, publishableKey: _anonKey);
 
   // RF-01 CA-4: ¿ya se vio la bienvenida en este celular?
   final bienvenida = await EstadoBienvenida.cargar();
@@ -104,6 +105,11 @@ class MyApp extends StatelessWidget {
         scaffoldBackgroundColor: AppColors.background,
       ),
       routerConfig: router,
+      // Español: selector de fechas, botones y fechas de Material
+      // (antes salían en inglés: "Sat, Nov 15").
+      locale: const Locale('es', 'CO'),
+      supportedLocales: const [Locale('es', 'CO'), Locale('es')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
     );
   }
 }

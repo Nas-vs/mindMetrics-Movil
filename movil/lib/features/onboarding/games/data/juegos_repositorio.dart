@@ -64,6 +64,65 @@ class JuegosRepositorio {
     ),
   ];
 
+  /// Valor de `juegos.objetivo` en la base → enum de la app.
+  static const _objetivos = {
+    'relajarme': ObjetivoJuego.relajarme,
+    'pensar_distinto': ObjetivoJuego.pensarDistinto,
+    'conocer_emociones': ObjetivoJuego.conocerEmociones,
+    'constancia': ObjetivoJuego.constancia,
+  };
+
+  /// RF-14 (back): combina las filas de la tabla `juegos` con el catálogo
+  /// de la app.
+  ///
+  /// - La base manda en nombre, descripción, duración, objetivo, orden y
+  ///   si el juego está activo.
+  /// - La app pone el ícono y el color, y solo muestra juegos cuya mecánica
+  ///   existe (un id que la app no conoce se ignora).
+  /// - Si la base no trae filas utilizables se usa [catalogoBase].
+  static List<Juego> combinarCatalogo(List<Map<String, dynamic>> filas) {
+    final porId = {for (final j in catalogoBase) j.id: j};
+    final conocidas = filas.where((f) => porId.containsKey(f['id'])).toList();
+    // Sin filas, o una base de otra versión que no comparte ningún id.
+    if (conocidas.isEmpty) return catalogoBase;
+
+    final activas = conocidas.where((f) => f['activo'] != false).toList()
+      ..sort(
+        (a, b) =>
+            ((a['orden'] as num?) ?? 99).compareTo((b['orden'] as num?) ?? 99),
+      );
+    return [
+      for (final f in activas)
+        porId[f['id']]!.copyWith(
+          nombre: f['nombre'] as String?,
+          descripcionCorta: f['descripcion_corta'] as String?,
+          duracionAproximada: f['duracion_aproximada'] as String?,
+          objetivo: _objetivos[f['objetivo']],
+        ),
+    ];
+  }
+
+  /// RF-14 (back): catálogo desde la tabla `juegos`. Sin sesión, sin red o
+  /// con error, el de la app ([catalogoBase]) para que el catálogo nunca
+  /// quede vacío por un fallo.
+  Future<List<Juego>> catalogo() async {
+    final cliente = _cliente;
+    if (cliente == null || cliente.auth.currentUser == null) {
+      return catalogoBase;
+    }
+    try {
+      final filas = await cliente
+          .from('juegos')
+          .select(
+            'id, nombre, descripcion_corta, duracion_aproximada, objetivo, orden, activo',
+          )
+          .order('orden');
+      return combinarCatalogo(List<Map<String, dynamic>>.from(filas));
+    } catch (_) {
+      return catalogoBase;
+    }
+  }
+
   /// CA-3: Lee el último registro de ánimo para calcular la recomendación.
   Future<int?> obtenerUltimoNivelAnimo() async {
     final cliente = _cliente;
@@ -103,7 +162,7 @@ class JuegosRepositorio {
     final idRecomendado = _determinarJuegoRecomendado(ultimoNivel);
 
     // Marcar el recomendado
-    var juegos = catalogoBase.map((j) {
+    var juegos = (await catalogo()).map((j) {
       return j.id == idRecomendado ? j.copyWith(recomendado: true) : j;
     }).toList();
 

@@ -145,9 +145,17 @@ class PensarDistintoJuego {
     return 'Buen comienzo. Reconocer estas trampas es una habilidad que se entrena.';
   }
 
+  /// Rondas jugadas: las terminadas más la actual si ya respondió algo en
+  /// ella (al salir con "Terminar" a mitad de una situación, sus aciertos
+  /// cuentan y la ronda también; si no, el back rechaza aciertos > rondas × 2).
+  int get rondasJugadas =>
+      (_ronda + (_paso == PasoReencuadre.identificar ? 0 : 1))
+          .clamp(0, rondas)
+          .toInt();
+
   /// Lo que se guarda en `sesiones_juegos.detalle`.
   Map<String, Object> detalle() => {
-    'rondas': _ronda.clamp(0, rondas).toInt(),
+    'rondas': rondasJugadas,
     'aciertos': _aciertos,
   };
 

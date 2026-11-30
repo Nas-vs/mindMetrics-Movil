@@ -111,7 +111,7 @@ class _RegistroPaginaState extends ConsumerState<RegistroPagina> {
     setState(() {
       _fechaNacimiento = elegida;
       _fechaTexto.text = MaterialLocalizations.of(context)
-          .formatMediumDate(elegida);
+          .formatFullDate(elegida); // "sábado, 15 de noviembre de 2008"
     });
     _formKey.currentState?.validate();
   }

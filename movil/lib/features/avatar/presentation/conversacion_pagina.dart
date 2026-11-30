@@ -116,10 +116,9 @@ class _ConversacionPaginaState extends State<ConversacionPagina> {
     if (!mounted) return;
 
     if (widget.preguntarPersonaje) {
-      final elegido = await elegirPersonaje(
-        context,
-        actual: await PreferenciaPersonaje.leer(),
-      );
+      final actual = await PreferenciaPersonaje.leer();
+      if (!mounted) return;
+      final elegido = await elegirPersonaje(context, actual: actual);
       if (!mounted) return;
       if (elegido == null) {
         _salir(ResultadoConversacion.cancelada);
